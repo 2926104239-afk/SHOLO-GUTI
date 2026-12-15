@@ -35,6 +35,7 @@ svg{filter:drop-shadow(0 14px 16px rgba(0,0,0,.6))}
 h1{background:linear-gradient(#f7e3a8,#c9a45c);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
 <style>body{padding-top:max(env(safe-area-inset-top,0px),28px)!important;padding-bottom:max(env(safe-area-inset-bottom,0px),16px)!important}</style><style>
+.ctl{flex-wrap:wrap}
 .hb{display:flex;gap:6px}
 .ib{padding:4px 9px;font-size:1.1rem;line-height:1.3}
 @keyframes slide{from{transform:translate(var(--dx),var(--dy))}}
@@ -61,6 +62,7 @@ h1{background:linear-gradient(#f7e3a8,#c9a45c);-webkit-background-clip:text;back
 <div id="wrap"><svg id="bd" viewBox="-0.8 -2.7 5.6 9.4" role="img" aria-label="ষোলো গুটির ছক"></svg></div>
 <div class="ctl">
   <button id="nw">নতুন খেলা</button>
+  <button id="sp" style="display:none">চাল শেষ</button>
   <select id="md" aria-label="মোড"><option value="1" selected>কম্পিউটারের সাথে</option><option value="2">দুইজন</option></select>
   <select id="lv" aria-label="কঠিনতা"><option value="1">সহজ</option><option value="3" selected>মাঝারি</option><option value="5">কঠিন</option></select>
 </div>
@@ -164,8 +166,8 @@ function caps(b,p,from){
 }
 function moves(b,p,from){
   const c=caps(b,p,from);
-  if(c.length||from)return c;
-  const r=[];
+  if(from)return c;
+  const r=[...c];
   keys.forEach(f=>{if(b[f]==p)adj[f].forEach(t=>{if(b[t]==0)r.push({f,t});});});
   return r;
 }
@@ -205,6 +207,18 @@ function play(m){
   if(turn==1)say(cont?'আবার লাফ দিন':'আপনার চাল');
   else{say('কম্পিউটার ভাবছে…');busy=true;setTimeout(aiStep,550);}
 }
+function stopChain(){
+  if(over||busy||!cont||(!two()&&turn!=1))return;
+  cont=null;sel=null;turn=3-turn;
+  if(!moves(B,turn,null).length){
+    over=true;finish();
+    say(two()?'🎉 '+nm(3-turn)+' জিতেছেন!':(turn==1?'আপনি হেরে গেছেন। আবার চেষ্টা করুন!':'অভিনন্দন! আপনি জিতেছেন!'));
+    draw();return;
+  }
+  saveGame();draw();
+  if(two()){say(turnMsg());return;}
+  say('কম্পিউটার ভাবছে…');busy=true;setTimeout(aiStep,550);
+}
 function aiStep(){busy=false;if(over)return;play(aiMove());}
 function tap(k){
   if(over||busy||(!two()&&turn!=1))return;
@@ -212,7 +226,7 @@ function tap(k){
   const t=sel&&ms.find(m=>m.f==sel&&m.t==k);
   if(t){play(t);return;}
   if(B[k]==p&&(!cont||cont==k)&&ms.some(m=>m.f==k)){sel=k;draw();}
-  else if(B[k]==p){say(caps(B,p).length?'লাফ দিয়ে গুটি ধরা বাধ্যতামূলক':'এই গুটি নড়ানো যাবে না');}
+  else if(B[k]==p){say(cont?'একই গুটি দিয়ে আবার লাফ দিন, অথবা “চাল শেষ” চাপুন':'এই গুটি নড়ানো যাবে না');}
 }
 function say(t){document.getElementById('msg').textContent=t;}
 const svg=document.getElementById('bd');
@@ -255,10 +269,12 @@ function draw(){
     const hit=el('circle',{cx:x,cy:y,r:.34,fill:'transparent'},pc);
     hit.addEventListener('click',()=>tap(k));
   });
+  $('sp').style.display=(cont&&!over&&!busy&&(two()||turn==1))?'':'none';
   document.getElementById('cm').textContent=cnt(B,1);
   document.getElementById('ca').textContent=cnt(B,2);
 }
 $('nw').onclick=()=>init();
+$('sp').onclick=stopChain;
 $('md').onchange=()=>init();
 const sn=$('sn'),ov=$('ov'),pn=$('pn');
 sn.textContent=mute?'🔇':'🔊';
