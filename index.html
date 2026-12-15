@@ -5,6 +5,8 @@
 <title>ষোলো গুটি</title>
 <meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
 <meta name="theme-color" content="#12303a">
+<link rel="manifest" href="manifest.webmanifest">
+<link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
 :root{--bg:#12303a;--panel:#1b4250;--line:#6f9f95;--me:#f0e9d6;--ai:#b8402b;--hi:#f2b134;--tx:#eaf3ef}
@@ -158,6 +160,7 @@ function draw(){
 }
 document.getElementById('nw').onclick=init;
 init();
+if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
 </html>
