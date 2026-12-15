@@ -26,7 +26,7 @@ jobs:
       - name: Create Capacitor Android project
         run: |
           npm init -y
-          npm i @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8
+          npm i @capacitor/core@8 @capacitor/cli@8 @capacitor/android@8 @capacitor/app@8
           mkdir -p www
           cp index.html sw.js manifest.webmanifest www/
           cp icon-*.png www/ 2>/dev/null || true
