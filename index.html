@@ -51,6 +51,14 @@ h1{background:linear-gradient(#f7e3a8,#c9a45c);-webkit-background-clip:text;back
 #pn td:first-child,#pn th:first-child{text-align:left}
 .row{display:flex;justify-content:space-between;padding:3px 0}
 @media (prefers-reduced-motion:reduce){.mv{animation:none}.gh{display:none}}
+</style><style>
+#up{position:fixed;left:10px;right:10px;top:max(env(safe-area-inset-top,0px),28px);z-index:9;display:none;background:var(--panel);border:1.5px solid var(--hi);border-radius:14px;padding:10px 12px;box-shadow:0 8px 24px rgba(0,0,0,.5)}
+#up.on{display:block}
+#up b{display:block;margin-bottom:2px}
+#up small{display:block;opacity:.8;margin-bottom:8px;max-height:3.6em;overflow:hidden}
+#up .ctl{padding:0;justify-content:flex-end}
+#up button{padding:6px 14px}
+#upgo{background:var(--hi);color:#12303a;border-color:var(--hi)}
 </style></head>
 <body>
 <header>
@@ -292,6 +300,33 @@ $('st').onclick=()=>{
 };
 init(true);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
+</script>
+<div id="up" role="alert"><b>🎉 নতুন ভার্সন এসেছে</b><small id="upn"></small><div class="ctl"><button id="uplt">পরে</button><button id="upgo">আপডেট করুন</button></div></div>
+<script>
+// ===== অ্যাপ আপডেট চেক (GitHub Releases) =====
+// নিচের দুটো মান GitHub Actions বিল্ডের সময় নিজে থেকে বসে যায়, হাতে বদলাতে হবে না।
+const APP_VERSION=Number('__APP_VERSION__')||0;
+const GH_REPO='__GH_REPO__';
+(function(){
+  const up=document.getElementById('up');
+  async function check(){
+    try{
+      if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))return; // শুধু APK অ্যাপে
+      if(!APP_VERSION||GH_REPO.indexOf('__')>-1)return;
+      const r=await fetch('https://api.github.com/repos/'+GH_REPO+'/releases/latest',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
+      if(!r.ok)return;
+      const j=await r.json();
+      const n=parseInt(String(j.tag_name||'').replace(/\D/g,''),10);
+      const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+      if(!(n>APP_VERSION)||!a)return;
+      document.getElementById('upn').textContent=(j.body||'').trim().slice(0,140);
+      document.getElementById('upgo').onclick=()=>{window.open(a.browser_download_url,'_blank');up.classList.remove('on');};
+      document.getElementById('uplt').onclick=()=>up.classList.remove('on');
+      up.classList.add('on');
+    }catch(e){/* অফলাইনে চুপ থাকবে */}
+  }
+  setTimeout(check,2000);
+})();
 </script>
 </body>
 </html>
