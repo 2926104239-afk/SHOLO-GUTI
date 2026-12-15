@@ -1,0 +1,163 @@
+<!DOCTYPE html>
+<html lang="bn">
+<head>
+<meta charset="utf-8">
+<title>ষোলো গুটি</title>
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, user-scalable=no">
+<meta name="theme-color" content="#12303a">
+<link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
+<style>
+:root{--bg:#12303a;--panel:#1b4250;--line:#6f9f95;--me:#f0e9d6;--ai:#b8402b;--hi:#f2b134;--tx:#eaf3ef}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:'Hind Siliguri',system-ui,sans-serif;overflow:hidden}
+body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 10px env(safe-area-inset-bottom,0)}
+header{display:flex;justify-content:space-between;align-items:center;padding:8px 4px;gap:8px}
+h1{font-size:1.5rem;margin:0;font-weight:700;letter-spacing:.5px}
+.score{display:flex;gap:14px;font-weight:600}
+.dot{display:inline-block;width:14px;height:14px;border-radius:50%;vertical-align:-2px;margin-right:5px}
+#msg{text-align:center;min-height:1.6em;font-size:1.05rem;padding:2px 0 6px}
+#wrap{flex:1;min-height:0;display:flex;align-items:center}
+svg{width:100%;max-height:100%;touch-action:manipulation}
+.ctl{display:flex;gap:10px;justify-content:center;padding:8px 0 12px}
+button,select{font:inherit;font-weight:600;background:var(--panel);color:var(--tx);border:1.5px solid var(--line);border-radius:10px;padding:8px 16px}
+button:active{background:var(--hi);color:#12303a}
+button:focus-visible,select:focus-visible{outline:3px solid var(--hi)}
+.pc{transition:cx .25s,cy .25s}
+@media (prefers-reduced-motion:reduce){.pc{transition:none}}
+</style>
+</head>
+<body>
+<header>
+  <h1>ষোলো গুটি</h1>
+  <div class="score"><span><i class="dot" style="background:var(--me)"></i><b id="cm">16</b></span><span><i class="dot" style="background:var(--ai)"></i><b id="ca">16</b></span></div>
+</header>
+<div id="msg"></div>
+<div id="wrap"><svg id="bd" viewBox="-0.8 -2.7 5.6 9.4" role="img" aria-label="ষোলো গুটির ছক"></svg></div>
+<div class="ctl">
+  <button id="nw">নতুন খেলা</button>
+  <select id="lv" aria-label="কঠিনতা"><option value="1">সহজ</option><option value="3" selected>মাঝারি</option><option value="5">কঠিন</option></select>
+</div>
+<script>
+const K=(x,y)=>x+','+y, NS='http://www.w3.org/2000/svg';
+const lines=[];
+// গ্রিড: কলাম x=0..4, সারি y=0..4 ; ওপরের ত্রিভুজ y<0, নিচের ত্রিভুজ y>4
+for(let i=0;i<5;i++){
+  lines.push([0,1,2,3,4].map(x=>[x,i]));
+  lines.push([0,1,2,3,4].map(y=>[i,y]));
+}
+lines.push([[2,-2],[2,-1],[2,0],[2,1],[2,2],[2,3],[2,4],[2,5],[2,6]]);
+// হীরার কোনাকুনি দাগ, ত্রিভুজ পর্যন্ত বাড়ানো
+lines.push([[0,-2],[1,-1],[2,0],[3,1],[4,2]]);
+lines.push([[4,-2],[3,-1],[2,0],[1,1],[0,2]]);
+lines.push([[0,2],[1,3],[2,4],[3,5],[4,6]]);
+lines.push([[4,2],[3,3],[2,4],[1,5],[0,6]]);
+// ত্রিভুজের আড়াআড়ি দাগ
+lines.push([[1,-1],[2,-1],[3,-1]]);
+lines.push([[0,-2],[2,-2],[4,-2]]);
+lines.push([[1,5],[2,5],[3,5]]);
+lines.push([[0,6],[2,6],[4,6]]);
+const pts={},adj={},jmp={};
+lines.forEach(l=>l.forEach(([x,y])=>{const k=K(x,y);if(!pts[k]){pts[k]=[x,y];adj[k]=new Set();jmp[k]=[];}}));
+lines.forEach(l=>{
+  for(let i=0;i<l.length-1;i++){const a=K(...l[i]),b=K(...l[i+1]);adj[a].add(b);adj[b].add(a);}
+  for(let i=0;i<l.length-2;i++){
+    const a=K(...l[i]),b=K(...l[i+1]),c=K(...l[i+2]);
+    jmp[a].push([b,c]);jmp[c].push([b,a]);
+  }
+});
+const keys=Object.keys(pts);
+
+let B,turn,cont,sel,over,busy;
+function init(){
+  B={};keys.forEach(k=>B[k]=pts[k][1]>=3?1:pts[k][1]<=1?2:0);
+  turn=1;cont=null;sel=null;over=false;busy=false;
+  build();draw();say('আপনার চাল');
+}
+function caps(b,p,from){
+  const r=[];const o=3-p;
+  (from?[from]:keys.filter(k=>b[k]==p)).forEach(f=>{
+    jmp[f].forEach(([m,t])=>{if(b[m]==o&&b[t]==0)r.push({f,t,o:m});});
+  });
+  return r;
+}
+function moves(b,p,from){
+  const c=caps(b,p,from);
+  if(c.length||from)return c;
+  const r=[];
+  keys.forEach(f=>{if(b[f]==p)adj[f].forEach(t=>{if(b[t]==0)r.push({f,t});});});
+  return r;
+}
+function apply(b,p,m){
+  const n={...b};n[m.t]=p;n[m.f]=0;if(m.o)n[m.o]=0;
+  const more=m.o&&caps(n,p,m.t).length?m.t:null;
+  return {b:n,p:more?p:3-p,c:more};
+}
+const cnt=(b,p)=>keys.filter(k=>b[k]==p).length;
+function search(b,p,c,d,a,be){ // returns score for player 2 (AI)
+  const ms=moves(b,p,c);
+  if(!ms.length)return p==2?-1000-d:1000+d;
+  if(d==0)return (cnt(b,2)-cnt(b,1))*10+Math.random();
+  let best=p==2?-1e9:1e9;
+  for(const m of ms){
+    const r=apply(b,p,m);
+    const v=search(r.b,r.p,r.c,d-1,a,be);
+    if(p==2){best=Math.max(best,v);a=Math.max(a,v);}else{best=Math.min(best,v);be=Math.min(be,v);}
+    if(be<=a)break;
+  }
+  return best;
+}
+function aiMove(){
+  const d=+document.getElementById('lv').value;
+  const ms=moves(B,2,cont);let best=-1e9,bm=ms[0];
+  ms.forEach(m=>{const r=apply(B,2,m);const v=search(r.b,r.p,r.c,d-1,-1e9,1e9);if(v>best){best=v;bm=m;}});
+  return bm;
+}
+function play(m){
+  const p=turn,r=apply(B,p,m);
+  B=r.b;turn=r.p;cont=r.c;sel=cont;draw();
+  if(!moves(B,turn,cont).length){over=true;
+    say(turn==1?'আপনি হেরে গেছেন। আবার চেষ্টা করুন!':'অভিনন্দন! আপনি জিতেছেন!');draw();return;}
+  if(turn==1)say(cont?'আবার লাফ দিন':'আপনার চাল');
+  else{say('কম্পিউটার ভাবছে…');busy=true;setTimeout(aiStep,550);}
+}
+function aiStep(){busy=false;if(over)return;play(aiMove());}
+function tap(k){
+  if(over||busy||turn!=1)return;
+  const ms=moves(B,1,cont);
+  const t=sel&&ms.find(m=>m.f==sel&&m.t==k);
+  if(t){play(t);return;}
+  if(B[k]==1&&(!cont||cont==k)&&ms.some(m=>m.f==k)){sel=k;draw();}
+  else if(B[k]==1){say(caps(B,1).length?'লাফ দিয়ে গুটি ধরা বাধ্যতামূলক':'এই গুটি নড়ানো যাবে না');}
+}
+function say(t){document.getElementById('msg').textContent=t;}
+const svg=document.getElementById('bd');
+function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+function build(){
+  svg.innerHTML='';
+  el('rect',{x:-.6,y:-2.5,width:5.2,height:9,rx:.3,fill:'#1b4250'});
+  lines.forEach(l=>el('polyline',{points:l.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#6f9f95','stroke-width':.035,'stroke-linejoin':'round'}));
+  keys.forEach(k=>el('circle',{cx:pts[k][0],cy:pts[k][1],r:.07,fill:'#6f9f95'}));
+  el('g',{id:'hl'});el('g',{id:'pc'});
+}
+function draw(){
+  const hl=document.getElementById('hl'),pc=document.getElementById('pc');
+  hl.innerHTML='';pc.innerHTML='';
+  const ms=(turn==1&&!over)?moves(B,1,cont):[];
+  if(sel)ms.filter(m=>m.f==sel).forEach(m=>el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.15,fill:'#f2b134',opacity:.9},hl));
+  keys.forEach(k=>{
+    const x=pts[k][0],y=pts[k][1];
+    if(B[k]){
+      const me=B[k]==1,c=el('circle',{cx:x,cy:y,r:.27,fill:me?'#f0e9d6':'#b8402b',stroke:k==sel?'#f2b134':(me?'#9a8f72':'#6e2314'),'stroke-width':k==sel?.07:.035},pc);
+      el('circle',{cx:x,cy:y,r:.15,fill:'none',stroke:me?'#9a8f72':'#e08a74','stroke-width':.03,'pointer-events':'none'},pc);
+    }
+    const hit=el('circle',{cx:x,cy:y,r:.34,fill:'transparent'},pc);
+    hit.addEventListener('click',()=>tap(k));
+  });
+  document.getElementById('cm').textContent=cnt(B,1);
+  document.getElementById('ca').textContent=cnt(B,2);
+}
+document.getElementById('nw').onclick=init;
+init();
+</script>
+</body>
+</html>
