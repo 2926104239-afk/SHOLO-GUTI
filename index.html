@@ -27,7 +27,14 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--hi)}
 .pc{transition:cx .25s,cy .25s}
 @media (prefers-reduced-motion:reduce){.pc{transition:none}}
 </style>
-</head>
+<style>
+body{background:radial-gradient(ellipse at 50% 25%,#1f4d5c 0%,#0e2830 55%,#06151a 100%)!important}
+svg{filter:drop-shadow(0 14px 16px rgba(0,0,0,.6))}
+.pulse{animation:pl 1.1s infinite ease-in-out;transform-box:fill-box;transform-origin:center}
+@keyframes pl{50%{opacity:.45;transform:scale(1.3)}}
+h1{background:linear-gradient(#f7e3a8,#c9a45c);-webkit-background-clip:text;background-clip:text;color:transparent}
+</style>
+<style>body{padding-top:max(env(safe-area-inset-top,0px),28px)!important;padding-bottom:max(env(safe-area-inset-bottom,0px),16px)!important}</style></head>
 <body>
 <header>
   <h1>ষোলো গুটি</h1>
@@ -37,6 +44,7 @@ button:focus-visible,select:focus-visible{outline:3px solid var(--hi)}
 <div id="wrap"><svg id="bd" viewBox="-0.8 -2.7 5.6 9.4" role="img" aria-label="ষোলো গুটির ছক"></svg></div>
 <div class="ctl">
   <button id="nw">নতুন খেলা</button>
+  <select id="md" aria-label="মোড"><option value="1" selected>কম্পিউটারের সাথে</option><option value="2">দুইজন</option></select>
   <select id="lv" aria-label="কঠিনতা"><option value="1">সহজ</option><option value="3" selected>মাঝারি</option><option value="5">কঠিন</option></select>
 </div>
 <script>
@@ -70,10 +78,14 @@ lines.forEach(l=>{
 const keys=Object.keys(pts);
 
 let B,turn,cont,sel,over,busy;
+const two=()=>document.getElementById('md').value=='2';
+const nm=p=>p==1?'সাদা':'লাল';
+function turnMsg(){return two()?nm(turn)+'-এর চাল':'আপনার চাল';}
 function init(){
+  document.getElementById('lv').style.display=two()?'none':'';
   B={};keys.forEach(k=>B[k]=pts[k][1]>=3?1:pts[k][1]<=1?2:0);
   turn=1;cont=null;sel=null;over=false;busy=false;
-  build();draw();say('আপনার চাল');
+  build();draw();say(turnMsg());
 }
 function caps(b,p,from){
   const r=[];const o=3-p;
@@ -118,39 +130,53 @@ function play(m){
   const p=turn,r=apply(B,p,m);
   B=r.b;turn=r.p;cont=r.c;sel=cont;draw();
   if(!moves(B,turn,cont).length){over=true;
-    say(turn==1?'আপনি হেরে গেছেন। আবার চেষ্টা করুন!':'অভিনন্দন! আপনি জিতেছেন!');draw();return;}
+    say(two()?'🎉 '+nm(3-turn)+' জিতেছেন!':(turn==1?'আপনি হেরে গেছেন। আবার চেষ্টা করুন!':'অভিনন্দন! আপনি জিতেছেন!'));draw();return;}
+  if(two()){say(cont?nm(turn)+': আবার লাফ দিন':turnMsg());return;}
   if(turn==1)say(cont?'আবার লাফ দিন':'আপনার চাল');
   else{say('কম্পিউটার ভাবছে…');busy=true;setTimeout(aiStep,550);}
 }
 function aiStep(){busy=false;if(over)return;play(aiMove());}
 function tap(k){
-  if(over||busy||turn!=1)return;
-  const ms=moves(B,1,cont);
+  if(over||busy||(!two()&&turn!=1))return;
+  const p=turn,ms=moves(B,p,cont);
   const t=sel&&ms.find(m=>m.f==sel&&m.t==k);
   if(t){play(t);return;}
-  if(B[k]==1&&(!cont||cont==k)&&ms.some(m=>m.f==k)){sel=k;draw();}
-  else if(B[k]==1){say(caps(B,1).length?'লাফ দিয়ে গুটি ধরা বাধ্যতামূলক':'এই গুটি নড়ানো যাবে না');}
+  if(B[k]==p&&(!cont||cont==k)&&ms.some(m=>m.f==k)){sel=k;draw();}
+  else if(B[k]==p){say(caps(B,p).length?'লাফ দিয়ে গুটি ধরা বাধ্যতামূলক':'এই গুটি নড়ানো যাবে না');}
 }
 function say(t){document.getElementById('msg').textContent=t;}
 const svg=document.getElementById('bd');
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
 function build(){
-  svg.innerHTML='';
-  el('rect',{x:-.6,y:-2.5,width:5.2,height:9,rx:.3,fill:'#1b4250'});
-  lines.forEach(l=>el('polyline',{points:l.map(p=>p.join(',')).join(' '),fill:'none',stroke:'#6f9f95','stroke-width':.035,'stroke-linejoin':'round'}));
-  keys.forEach(k=>el('circle',{cx:pts[k][0],cy:pts[k][1],r:.07,fill:'#6f9f95'}));
+  svg.innerHTML='<defs>'+
+  '<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a302b"/><stop offset=".5" stop-color="#241d1a"/><stop offset="1" stop-color="#15100e"/></linearGradient>'+
+  '<radialGradient id="gW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf5"/><stop offset=".55" stop-color="#d9ceb0"/><stop offset="1" stop-color="#8d8260"/></radialGradient>'+
+  '<radialGradient id="gR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a7e"/><stop offset=".5" stop-color="#c2432b"/><stop offset="1" stop-color="#5a1408"/></radialGradient>'+
+  '<radialGradient id="gH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#050303"/><stop offset=".7" stop-color="#14100e"/><stop offset="1" stop-color="#6b5530"/></radialGradient>'+
+  '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".06"/></filter></defs>';
+  el('rect',{x:-.6,y:-2.36,width:5.2,height:9,rx:.3,fill:'#080605'});
+  el('rect',{x:-.6,y:-2.5,width:5.2,height:9,rx:.3,fill:'url(#gB)'});
+  el('rect',{x:-.5,y:-2.4,width:5,height:8.8,rx:.22,fill:'none',stroke:'#c9a45c','stroke-width':.025,opacity:.55});
+  lines.forEach(l=>{const pts=l.map(p=>p.join(',')).join(' ');
+    el('polyline',{points:pts,fill:'none',stroke:'#000','stroke-width':.07,'stroke-linejoin':'round',opacity:.5,transform:'translate(0,.02)'});
+    el('polyline',{points:pts,fill:'none',stroke:'#d4b06a','stroke-width':.035,'stroke-linejoin':'round'});});
+  keys.forEach(k=>el('circle',{cx:pts[k][0],cy:pts[k][1],r:.085,fill:'url(#gH)'}));
   el('g',{id:'hl'});el('g',{id:'pc'});
 }
 function draw(){
   const hl=document.getElementById('hl'),pc=document.getElementById('pc');
   hl.innerHTML='';pc.innerHTML='';
-  const ms=(turn==1&&!over)?moves(B,1,cont):[];
-  if(sel)ms.filter(m=>m.f==sel).forEach(m=>el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.15,fill:'#f2b134',opacity:.9},hl));
+  const ms=((turn==1||two())&&!over)?moves(B,turn,cont):[];
+  if(sel)ms.filter(m=>m.f==sel).forEach(m=>{el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.2,fill:'#f2b134',opacity:.55,filter:'url(#glow)'},hl);el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.13,fill:'#ffd36b','class':'pulse'},hl);});
   keys.forEach(k=>{
     const x=pts[k][0],y=pts[k][1];
     if(B[k]){
-      const me=B[k]==1,c=el('circle',{cx:x,cy:y,r:.27,fill:me?'#f0e9d6':'#b8402b',stroke:k==sel?'#f2b134':(me?'#9a8f72':'#6e2314'),'stroke-width':k==sel?.07:.035},pc);
-      el('circle',{cx:x,cy:y,r:.15,fill:'none',stroke:me?'#9a8f72':'#e08a74','stroke-width':.03,'pointer-events':'none'},pc);
+      const me=B[k]==1,on=k==sel;
+      el('ellipse',{cx:x+.04,cy:y+(on?.3:.2),rx:.27,ry:.1,fill:'#000',opacity:on?.25:.4,filter:'url(#glow)'},pc);
+      const g=el('g',{transform:on?'translate(0,-.1)':''},pc);
+      if(on)el('circle',{cx:x,cy:y,r:.36,fill:'none',stroke:'#f2b134','stroke-width':.05,opacity:.85,filter:'url(#glow)'},g);
+      el('circle',{cx:x,cy:y,r:.27,fill:me?'url(#gW)':'url(#gR)',stroke:me?'#6f6548':'#3a0c04','stroke-width':.02},g);
+      el('ellipse',{cx:x-.09,cy:y-.11,rx:.09,ry:.05,fill:'#fff',opacity:.65,transform:'rotate(-30 '+(x-.09)+' '+(y-.11)+')'},g);
     }
     const hit=el('circle',{cx:x,cy:y,r:.34,fill:'transparent'},pc);
     hit.addEventListener('click',()=>tap(k));
@@ -159,6 +185,7 @@ function draw(){
   document.getElementById('ca').textContent=cnt(B,2);
 }
 document.getElementById('nw').onclick=init;
+document.getElementById('md').onchange=init;
 init();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
