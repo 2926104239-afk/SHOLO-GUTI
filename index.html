@@ -34,10 +34,27 @@ svg{filter:drop-shadow(0 14px 16px rgba(0,0,0,.6))}
 @keyframes pl{50%{opacity:.45;transform:scale(1.3)}}
 h1{background:linear-gradient(#f7e3a8,#c9a45c);-webkit-background-clip:text;background-clip:text;color:transparent}
 </style>
-<style>body{padding-top:max(env(safe-area-inset-top,0px),28px)!important;padding-bottom:max(env(safe-area-inset-bottom,0px),16px)!important}</style></head>
+<style>body{padding-top:max(env(safe-area-inset-top,0px),28px)!important;padding-bottom:max(env(safe-area-inset-bottom,0px),16px)!important}</style><style>
+.hb{display:flex;gap:6px}
+.ib{padding:4px 9px;font-size:1.1rem;line-height:1.3}
+@keyframes slide{from{transform:translate(var(--dx),var(--dy))}}
+@keyframes fade{to{opacity:0;transform:scale(.4)}}
+.mv{animation:slide .22s ease-out}
+.gh{animation:fade .3s ease-out forwards;transform-box:fill-box;transform-origin:center}
+#ov{position:fixed;inset:0;background:rgba(0,0,0,.65);display:none;align-items:center;justify-content:center;z-index:5}
+#ov.on{display:flex}
+#pn{background:var(--panel);border:1.5px solid var(--line);border-radius:14px;padding:16px 20px;width:min(88vw,340px)}
+#pn h2{margin:0 0 10px;font-size:1.2rem}
+#pn table{width:100%;border-collapse:collapse;margin-bottom:10px}
+#pn td,#pn th{padding:5px 4px;text-align:center;border-bottom:1px solid #ffffff22}
+#pn td:first-child,#pn th:first-child{text-align:left}
+.row{display:flex;justify-content:space-between;padding:3px 0}
+@media (prefers-reduced-motion:reduce){.mv{animation:none}.gh{display:none}}
+</style></head>
 <body>
 <header>
   <h1>ষোলো গুটি</h1>
+  <div class="hb"><button class="ib" id="sn" aria-label="শব্দ ও কম্পন">🔊</button><button class="ib" id="st" aria-label="রেকর্ড">📊</button></div>
   <div class="score"><span><i class="dot" style="background:var(--me)"></i><b id="cm">16</b></span><span><i class="dot" style="background:var(--ai)"></i><b id="ca">16</b></span></div>
 </header>
 <div id="msg"></div>
@@ -47,6 +64,7 @@ h1{background:linear-gradient(#f7e3a8,#c9a45c);-webkit-background-clip:text;back
   <select id="md" aria-label="মোড"><option value="1" selected>কম্পিউটারের সাথে</option><option value="2">দুইজন</option></select>
   <select id="lv" aria-label="কঠিনতা"><option value="1">সহজ</option><option value="3" selected>মাঝারি</option><option value="5">কঠিন</option></select>
 </div>
+<div id="ov"><div id="pn"></div></div>
 <script>
 const K=(x,y)=>x+','+y, NS='http://www.w3.org/2000/svg';
 const lines=[];
@@ -77,15 +95,65 @@ lines.forEach(l=>{
 });
 const keys=Object.keys(pts);
 
-let B,turn,cont,sel,over,busy;
+const $=id=>document.getElementById(id);
+const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
+const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
+const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+let AC,mute=lsGet('sg_mute')==='1';
+function snd(t){
+  if(mute)return;
+  try{
+    AC=AC||new (window.AudioContext||window.webkitAudioContext)();
+    if(AC.state=='suspended')AC.resume();
+    const q={mv:[[520,.07,'triangle']],cap:[[300,.07,'square'],[170,.13,'square']],win:[[523,.12],[659,.12],[784,.25]],lose:[[330,.16],[262,.16],[196,.32]]}[t];
+    let at=AC.currentTime;
+    q.forEach(([f,d,w])=>{const o=AC.createOscillator(),g=AC.createGain();o.type=w||'sine';o.frequency.value=f;g.gain.setValueAtTime(.12,at);g.gain.exponentialRampToValueAtTime(.001,at+d);o.connect(g);g.connect(AC.destination);o.start(at);o.stop(at+d);at+=d*.9;});
+  }catch(e){}
+}
+function vib(p){if(!mute&&navigator.vibrate){try{navigator.vibrate(p)}catch(e){}}}
+function getStats(){
+  let s;try{s=JSON.parse(lsGet('sg_stats'))}catch(e){}
+  s=s&&typeof s=='object'?s:{};
+  s.l=s.l||{};s.cur=s.cur||0;s.best=s.best||0;return s;
+}
+function saveGame(){
+  if(over){lsDel('sg_save');return;}
+  lsSet('sg_save',JSON.stringify({B,turn,cont,md:$('md').value,lv:$('lv').value}));
+}
+function loadGame(){
+  const r=lsGet('sg_save');if(!r)return false;
+  try{
+    const d=JSON.parse(r);
+    if(!d.B||Object.keys(d.B).length!=keys.length||(d.md!='1'&&d.md!='2'))return false;
+    $('md').value=d.md;if(['1','3','5'].includes(d.lv))$('lv').value=d.lv;
+    $('lv').style.display=two()?'none':'';
+    B=d.B;turn=d.turn;cont=d.cont||null;sel=cont;over=false;busy=false;last=null;anim=null;
+    build();draw();
+    if(!two()&&turn==2){say('কম্পিউটার ভাবছে…');busy=true;setTimeout(aiStep,550);}
+    else say(cont?(two()?nm(turn)+': আবার লাফ দিন':'আবার লাফ দিন'):turnMsg());
+    return true;
+  }catch(e){return false;}
+}
+function finish(){
+  lsDel('sg_save');
+  const win=two()||turn==2;
+  if(!two()){
+    const lv=$('lv').value,s=getStats(),e=s.l[lv]||(s.l[lv]={w:0,l:0});
+    if(win){e.w++;s.cur++;s.best=Math.max(s.best,s.cur);}else{e.l++;s.cur=0;}
+    lsSet('sg_stats',JSON.stringify(s));
+  }
+  setTimeout(()=>{snd(win?'win':'lose');vib(win?[40,60,40,60,80]:[120]);},300);
+}
+let B,turn,cont,sel,over,busy,anim,last;
 const two=()=>document.getElementById('md').value=='2';
 const nm=p=>p==1?'সাদা':'লাল';
 function turnMsg(){return two()?nm(turn)+'-এর চাল':'আপনার চাল';}
-function init(){
+function init(rs){
+  if(rs===true&&loadGame())return;
   document.getElementById('lv').style.display=two()?'none':'';
   B={};keys.forEach(k=>B[k]=pts[k][1]>=3?1:pts[k][1]<=1?2:0);
-  turn=1;cont=null;sel=null;over=false;busy=false;
-  build();draw();say(turnMsg());
+  turn=1;cont=null;sel=null;over=false;busy=false;last=null;anim=null;
+  saveGame();build();draw();say(turnMsg());
 }
 function caps(b,p,from){
   const r=[];const o=3-p;
@@ -128,9 +196,11 @@ function aiMove(){
 }
 function play(m){
   const p=turn,r=apply(B,p,m);
-  B=r.b;turn=r.p;cont=r.c;sel=cont;draw();
-  if(!moves(B,turn,cont).length){over=true;
+  B=r.b;turn=r.p;cont=r.c;sel=cont;anim={f:m.f,t:m.t,o:m.o,p};last={f:m.f,t:m.t};
+  snd(m.o?'cap':'mv');vib(m.o?[25,35,25]:12);draw();
+  if(!moves(B,turn,cont).length){over=true;finish();
     say(two()?'🎉 '+nm(3-turn)+' জিতেছেন!':(turn==1?'আপনি হেরে গেছেন। আবার চেষ্টা করুন!':'অভিনন্দন! আপনি জিতেছেন!'));draw();return;}
+  saveGame();
   if(two()){say(cont?nm(turn)+': আবার লাফ দিন':turnMsg());return;}
   if(turn==1)say(cont?'আবার লাফ দিন':'আপনার চাল');
   else{say('কম্পিউটার ভাবছে…');busy=true;setTimeout(aiStep,550);}
@@ -166,14 +236,18 @@ function build(){
 function draw(){
   const hl=document.getElementById('hl'),pc=document.getElementById('pc');
   hl.innerHTML='';pc.innerHTML='';
+  const A=anim;anim=null;
+  if(last){el('circle',{cx:pts[last.f][0],cy:pts[last.f][1],r:.1,fill:'#f2b134',opacity:.5},hl);el('circle',{cx:pts[last.t][0],cy:pts[last.t][1],r:.33,fill:'none',stroke:'#f2b134','stroke-width':.03,opacity:.55},hl);}
+  if(A&&A.o)el('circle',{cx:pts[A.o][0],cy:pts[A.o][1],r:.27,fill:A.p==1?'url(#gR)':'url(#gW)','class':'gh'},pc);
   const ms=((turn==1||two())&&!over)?moves(B,turn,cont):[];
   if(sel)ms.filter(m=>m.f==sel).forEach(m=>{el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.2,fill:'#f2b134',opacity:.55,filter:'url(#glow)'},hl);el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.13,fill:'#ffd36b','class':'pulse'},hl);});
   keys.forEach(k=>{
     const x=pts[k][0],y=pts[k][1];
     if(B[k]){
       const me=B[k]==1,on=k==sel;
-      el('ellipse',{cx:x+.04,cy:y+(on?.3:.2),rx:.27,ry:.1,fill:'#000',opacity:on?.25:.4,filter:'url(#glow)'},pc);
-      const g=el('g',{transform:on?'translate(0,-.1)':''},pc);
+      const w=el('g',A&&A.t==k?{'class':'mv',style:'--dx:'+(pts[A.f][0]-x)+'px;--dy:'+(pts[A.f][1]-y)+'px'}:{},pc);
+      el('ellipse',{cx:x+.04,cy:y+(on?.3:.2),rx:.27,ry:.1,fill:'#000',opacity:on?.25:.4,filter:'url(#glow)'},w);
+      const g=el('g',{transform:on?'translate(0,-.1)':''},w);
       if(on)el('circle',{cx:x,cy:y,r:.36,fill:'none',stroke:'#f2b134','stroke-width':.05,opacity:.85,filter:'url(#glow)'},g);
       el('circle',{cx:x,cy:y,r:.27,fill:me?'url(#gW)':'url(#gR)',stroke:me?'#6f6548':'#3a0c04','stroke-width':.02},g);
       el('ellipse',{cx:x-.09,cy:y-.11,rx:.09,ry:.05,fill:'#fff',opacity:.65,transform:'rotate(-30 '+(x-.09)+' '+(y-.11)+')'},g);
@@ -184,9 +258,23 @@ function draw(){
   document.getElementById('cm').textContent=cnt(B,1);
   document.getElementById('ca').textContent=cnt(B,2);
 }
-document.getElementById('nw').onclick=init;
-document.getElementById('md').onchange=init;
-init();
+$('nw').onclick=()=>init();
+$('md').onchange=()=>init();
+const sn=$('sn'),ov=$('ov'),pn=$('pn');
+sn.textContent=mute?'🔇':'🔊';
+sn.onclick=()=>{mute=!mute;lsSet('sg_mute',mute?'1':'0');sn.textContent=mute?'🔇':'🔊';snd('mv');};
+ov.onclick=e=>{if(e.target==ov)ov.classList.remove('on');};
+$('st').onclick=()=>{
+  const s=getStats(),N={1:'সহজ',3:'মাঝারি',5:'কঠিন'};
+  let h='<h2>📊 আপনার রেকর্ড</h2><table><tr><th></th><th>জয়</th><th>হার</th></tr>';
+  [1,3,5].forEach(l=>{const e=s.l[l]||{w:0,l:0};h+='<tr><td>'+N[l]+'</td><td>'+e.w+'</td><td>'+e.l+'</td></tr>';});
+  h+='</table><div class="row"><span>টানা জয়</span><b>'+s.cur+'</b></div><div class="row"><span>সেরা টানা জয়</span><b>'+s.best+'</b></div><div class="ctl"><button id="rs">মুছুন</button><button id="cl">বন্ধ</button></div>';
+  pn.innerHTML=h;ov.classList.add('on');
+  $('cl').onclick=()=>ov.classList.remove('on');
+  let ask=false;
+  $('rs').onclick=function(){if(!ask){ask=true;this.textContent='নিশ্চিত?';return;}lsDel('sg_stats');ov.classList.remove('on');};
+};
+init(true);
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
 </body>
