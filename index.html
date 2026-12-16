@@ -9,7 +9,7 @@
 <link rel="icon" href="icon-192.png">
 <link href="https://fonts.googleapis.com/css2?family=Hind+Siliguri:wght@400;600;700&display=swap" rel="stylesheet">
 <style>
-:root{--bg:#12303a;--panel:#1b4250;--line:#6f9f95;--me:#f0e9d6;--ai:#b8402b;--hi:#f2b134;--tx:#eaf3ef}
+:root{--bg:#12303a;--panel:#1b4250;--line:#6f9f95;--me:#9b2d22;--ai:#15151a;--hi:#f2b134;--tx:#eaf3ef}
 *{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
 html,body{margin:0;height:100%;background:var(--bg);color:var(--tx);font-family:'Hind Siliguri',system-ui,sans-serif;overflow:hidden}
 body{display:flex;flex-direction:column;padding:env(safe-area-inset-top,0) 10px env(safe-area-inset-bottom,0)}
@@ -64,6 +64,7 @@ h1{background:linear-gradient(#f7e3a8,#c9a45c);-webkit-background-clip:text;back
 #home small{opacity:.65}
 .sel{background:var(--hi)!important;color:#12303a!important;border-color:var(--hi)!important}
 button:disabled{opacity:.4}
+.dot{box-shadow:0 0 0 1.5px #ffffff77}
 #spl{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 30%,#1f4d5c,#06151a);transition:opacity .5s}
 #spl.off{opacity:0;pointer-events:none}
 #spl b{font-size:2.8rem;background:linear-gradient(#f7e3a8,#c9a45c);-webkit-background-clip:text;background-clip:text;color:transparent}
@@ -141,8 +142,8 @@ const $=id=>document.getElementById(id);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const D={bn:{ttl:"ষোলো গুটি",sub:"১৬ গুটির খেলা",cont:"⏯ চালিয়ে যান",vsai:"🤖 কম্পিউটারের সাথে",two:"👥 দুইজনে খেলুন",stats:"📊 রেকর্ড",set:"⚙️ সেটিংস",lvl:"কঠিনতা",e:"সহজ",m:"মাঝারি",h:"কঠিন",nw:"নতুন খেলা",un:"↩️ আনডু",ht:"💡 ইঙ্গিত",sp:"চাল শেষ",home:"হোম",snd:"শব্দ ও কম্পন",lang:"ভাষা",close:"বন্ধ",reset:"মুছুন",dev:"ডেভেলপার",think:"কম্পিউটার ভাবছে…",yt:"আপনার চাল",white:"সাদা",red:"লাল",turnof:"{p}-এর চাল",again:"আবার লাফ দিন",againp:"{p}: আবার লাফ দিন",same:"একই গুটি দিয়ে আবার লাফ দিন, অথবা “চাল শেষ” চাপুন",nomove:"এই গুটি নড়ানো যাবে না",wins:"🎉 {p} জিতেছেন!",lost:"আপনি হেরে গেছেন। আবার চেষ্টা করুন!",lost2:"😔 আপনি হেরে গেছেন",won:"অভিনন্দন! আপনি জিতেছেন!",streak:"টানা জয়",best:"সেরা টানা জয়",again2:"আবার খেলুন",hint:"💡 সবুজ বৃত্তে যাওয়া ভালো চাল",rec:"📊 আপনার রেকর্ড",w:"জয়",l:"হার",exit:"বের হবেন?",exn:"চলমান খেলা সেভ করা আছে।",stay:"থাকুন",leave:"বের হন",updt:"🎉 নতুন ভার্সন এসেছে",later:"পরে",updgo:"আপডেট করুন",sure:"নিশ্চিত?"},
-en:{ttl:"Sholo Guti",sub:"16 Beads Game",cont:"⏯ Continue",vsai:"🤖 Play vs Computer",two:"👥 Two Players",stats:"📊 Records",set:"⚙️ Settings",lvl:"Difficulty",e:"Easy",m:"Medium",h:"Hard",nw:"New Game",un:"↩️ Undo",ht:"💡 Hint",sp:"End Turn",home:"Home",snd:"Sound & vibration",lang:"Language",close:"Close",reset:"Reset",dev:"Developer",think:"Computer is thinking…",yt:"Your turn",white:"White",red:"Red",turnof:"{p}'s turn",again:"Jump again",againp:"{p}: jump again",same:"Jump again with the same piece, or tap “End Turn”",nomove:"This piece can't move",wins:"🎉 {p} wins!",lost:"You lost. Try again!",lost2:"😔 You lost",won:"Congratulations! You won!",streak:"Win streak",best:"Best streak",again2:"Play again",hint:"💡 The best move is the green circle",rec:"📊 Your records",w:"Wins",l:"Losses",exit:"Exit?",exn:"Your game is saved.",stay:"Stay",leave:"Exit",updt:"🎉 New version available",later:"Later",updgo:"Update",sure:"Sure?"}};
+const D={bn:{ttl:"ষোলো গুটি",sub:"১৬ গুটির খেলা",cont:"⏯ চালিয়ে যান",vsai:"🤖 কম্পিউটারের সাথে",two:"👥 দুইজনে খেলুন",stats:"📊 রেকর্ড",set:"⚙️ সেটিংস",lvl:"কঠিনতা",e:"সহজ",m:"মাঝারি",h:"কঠিন",nw:"নতুন খেলা",un:"↩️ আনডু",ht:"💡 ইঙ্গিত",sp:"চাল শেষ",home:"হোম",snd:"শব্দ ও কম্পন",lang:"ভাষা",close:"বন্ধ",reset:"মুছুন",dev:"ডেভেলপার",think:"কম্পিউটার ভাবছে…",yt:"আপনার চাল",white:"মেহগনি",red:"কালো",turnof:"{p} গুটির চাল",again:"আবার লাফ দিন",againp:"{p}: আবার লাফ দিন",same:"একই গুটি দিয়ে আবার লাফ দিন, অথবা “চাল শেষ” চাপুন",nomove:"এই গুটি নড়ানো যাবে না",wins:"🎉 {p} জিতেছেন!",lost:"আপনি হেরে গেছেন। আবার চেষ্টা করুন!",lost2:"😔 আপনি হেরে গেছেন",won:"অভিনন্দন! আপনি জিতেছেন!",streak:"টানা জয়",best:"সেরা টানা জয়",again2:"আবার খেলুন",hint:"💡 সবুজ বৃত্তে যাওয়া ভালো চাল",rec:"📊 আপনার রেকর্ড",w:"জয়",l:"হার",exit:"বের হবেন?",exn:"চলমান খেলা সেভ করা আছে।",stay:"থাকুন",leave:"বের হন",updt:"🎉 নতুন ভার্সন এসেছে",later:"পরে",updgo:"আপডেট করুন",sure:"নিশ্চিত?"},
+en:{ttl:"Sholo Guti",sub:"16 Beads Game",cont:"⏯ Continue",vsai:"🤖 Play vs Computer",two:"👥 Two Players",stats:"📊 Records",set:"⚙️ Settings",lvl:"Difficulty",e:"Easy",m:"Medium",h:"Hard",nw:"New Game",un:"↩️ Undo",ht:"💡 Hint",sp:"End Turn",home:"Home",snd:"Sound & vibration",lang:"Language",close:"Close",reset:"Reset",dev:"Developer",think:"Computer is thinking…",yt:"Your turn",white:"Mahogany",red:"Black",turnof:"{p}'s turn",again:"Jump again",againp:"{p}: jump again",same:"Jump again with the same piece, or tap “End Turn”",nomove:"This piece can't move",wins:"🎉 {p} wins!",lost:"You lost. Try again!",lost2:"😔 You lost",won:"Congratulations! You won!",streak:"Win streak",best:"Best streak",again2:"Play again",hint:"💡 The best move is the green circle",rec:"📊 Your records",w:"Wins",l:"Losses",exit:"Exit?",exn:"Your game is saved.",stay:"Stay",leave:"Exit",updt:"🎉 New version available",later:"Later",updgo:"Update",sure:"Sure?"}};
 let lang=lsGet('sg_lang')==='en'?'en':'bn';
 const t=(k,v)=>{let x=D[lang][k]||D.bn[k]||k;if(v)for(const q in v)x=x.replace('{'+q+'}',v[q]);return x;};
 const againMsg=()=>two()?t('againp',{p:nm(turn)}):t('again');
@@ -288,17 +289,17 @@ const svg=document.getElementById('bd');
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
 function build(){
   svg.innerHTML='<defs>'+
-  '<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#3a302b"/><stop offset=".5" stop-color="#241d1a"/><stop offset="1" stop-color="#15100e"/></linearGradient>'+
-  '<radialGradient id="gW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#fffdf5"/><stop offset=".55" stop-color="#d9ceb0"/><stop offset="1" stop-color="#8d8260"/></radialGradient>'+
-  '<radialGradient id="gR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#ff9a7e"/><stop offset=".5" stop-color="#c2432b"/><stop offset="1" stop-color="#5a1408"/></radialGradient>'+
+  '<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c48a"/><stop offset=".5" stop-color="#d2a566"/><stop offset="1" stop-color="#b98a4c"/></linearGradient>'+
+  '<radialGradient id="gW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8f3526"/><stop offset=".6" stop-color="#6b2318"/><stop offset="1" stop-color="#3a120c"/></radialGradient>'+
+  '<radialGradient id="gR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3b332e"/><stop offset=".6" stop-color="#221c18"/><stop offset="1" stop-color="#0b0907"/></radialGradient>'+
   '<radialGradient id="gH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#050303"/><stop offset=".7" stop-color="#14100e"/><stop offset="1" stop-color="#6b5530"/></radialGradient>'+
-  '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".06"/></filter></defs>';
+  '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".06"/></filter><clipPath id="cp"><circle r=".39"/></clipPath></defs>';
   el('rect',{x:-.6,y:-2.36,width:5.2,height:9,rx:.3,fill:'#080605'});
   el('rect',{x:-.6,y:-2.5,width:5.2,height:9,rx:.3,fill:'url(#gB)'});
-  el('rect',{x:-.5,y:-2.4,width:5,height:8.8,rx:.22,fill:'none',stroke:'#c9a45c','stroke-width':.025,opacity:.55});
+  el('rect',{x:-.5,y:-2.4,width:5,height:8.8,rx:.22,fill:'none',stroke:'#6b4420','stroke-width':.03,opacity:.7});
   lines.forEach(l=>{const pts=l.map(p=>p.join(',')).join(' ');
-    el('polyline',{points:pts,fill:'none',stroke:'#000','stroke-width':.07,'stroke-linejoin':'round',opacity:.5,transform:'translate(0,.02)'});
-    el('polyline',{points:pts,fill:'none',stroke:'#d4b06a','stroke-width':.035,'stroke-linejoin':'round'});});
+    el('polyline',{points:pts,fill:'none',stroke:'#000','stroke-width':.07,'stroke-linejoin':'round',opacity:.18,transform:'translate(0,.02)'});
+    el('polyline',{points:pts,fill:'none',stroke:'#5a3a1a','stroke-width':.035,'stroke-linejoin':'round'});});
   keys.forEach(k=>el('circle',{cx:pts[k][0],cy:pts[k][1],r:.085,fill:'url(#gH)'}));
   el('g',{id:'hl'});el('g',{id:'pc'});
 }
@@ -306,23 +307,35 @@ function draw(){
   const hl=document.getElementById('hl'),pc=document.getElementById('pc');
   hl.innerHTML='';pc.innerHTML='';
   const A=anim;anim=null;
-  if(last){el('circle',{cx:pts[last.f][0],cy:pts[last.f][1],r:.1,fill:'#f2b134',opacity:.5},hl);el('circle',{cx:pts[last.t][0],cy:pts[last.t][1],r:.33,fill:'none',stroke:'#f2b134','stroke-width':.03,opacity:.55},hl);}
-  if(A&&A.o)el('circle',{cx:pts[A.o][0],cy:pts[A.o][1],r:.27,fill:A.p==1?'url(#gR)':'url(#gW)','class':'gh'},pc);
+  if(last){el('circle',{cx:pts[last.f][0],cy:pts[last.f][1],r:.1,fill:'#1d7fe0',opacity:.5},hl);el('circle',{cx:pts[last.t][0],cy:pts[last.t][1],r:.46,fill:'none',stroke:'#1d7fe0','stroke-width':.03,opacity:.55},hl);}
+  if(A&&A.o)el('circle',{cx:pts[A.o][0],cy:pts[A.o][1],r:.38,fill:A.p==1?'url(#gR)':'url(#gW)','class':'gh'},pc);
   const ms=((turn==1||two())&&!over)?moves(B,turn,cont):[];
-  if(sel)ms.filter(m=>m.f==sel).forEach(m=>{el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.2,fill:'#f2b134',opacity:.55,filter:'url(#glow)'},hl);el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.13,fill:'#ffd36b','class':'pulse'},hl);});
-  if(hnt&&!over)el('circle',{cx:pts[hnt][0],cy:pts[hnt][1],r:.3,fill:'none',stroke:'#5fe39b','stroke-width':.05,'class':'pulse'},hl);
+  if(sel)ms.filter(m=>m.f==sel).forEach(m=>{el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.2,fill:'#1d7fe0',opacity:.55,filter:'url(#glow)'},hl);el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.13,fill:'#5aaeff','class':'pulse'},hl);});
+  if(hnt&&!over)el('circle',{cx:pts[hnt][0],cy:pts[hnt][1],r:.44,fill:'none',stroke:'#16a34a','stroke-width':.05,'class':'pulse'},hl);
   keys.forEach(k=>{
     const x=pts[k][0],y=pts[k][1];
     if(B[k]){
       const me=B[k]==1,on=k==sel;
       const w=el('g',A&&A.t==k?{'class':'mv',style:'--dx:'+(pts[A.f][0]-x)+'px;--dy:'+(pts[A.f][1]-y)+'px'}:{},pc);
-      el('ellipse',{cx:x+.04,cy:y+(on?.3:.2),rx:.27,ry:.1,fill:'#000',opacity:on?.25:.4,filter:'url(#glow)'},w);
-      const g=el('g',{transform:on?'translate(0,-.1)':''},w);
-      if(on)el('circle',{cx:x,cy:y,r:.36,fill:'none',stroke:'#f2b134','stroke-width':.05,opacity:.85,filter:'url(#glow)'},g);
-      el('circle',{cx:x,cy:y,r:.27,fill:me?'url(#gW)':'url(#gR)',stroke:me?'#6f6548':'#3a0c04','stroke-width':.02},g);
-      el('ellipse',{cx:x-.09,cy:y-.11,rx:.09,ry:.05,fill:'#fff',opacity:.65,transform:'rotate(-30 '+(x-.09)+' '+(y-.11)+')'},g);
+      el('ellipse',{cx:x+.05,cy:y+(on?.4:.28),rx:.37,ry:.13,fill:'#000',opacity:on?.28:.42,filter:'url(#glow)'},w);
+      const g=el('g',{transform:'translate('+x+','+(y-(on?.1:0))+')'},w);
+      if(on)el('circle',{r:.5,fill:'none',stroke:'#1d7fe0','stroke-width':.06,opacity:.85,filter:'url(#glow)'},g);
+      el('circle',{r:.39,fill:me?'url(#gW)':'url(#gR)'},g);
+      // কাঠের দানা: প্রতিটি গুটির নিজস্ব স্থায়ী নকশা
+      const sd=x*7.3+y*13.1,rn=n=>{const v=Math.sin(n*127.1+sd*311.7)*43758.5453;return v-Math.floor(v);};
+      const gr=el('g',{transform:'rotate('+Math.floor(rn(1)*180)+')'},el('g',{'clip-path':'url(#cp)'},g));
+      for(let i=-5;i<=5;i++){
+        const o=i*.085+(rn(i+9)-.5)*.05,wv=(rn(i+30)-.5)*.14;
+        el('path',{d:'M-.45,'+o+' Q0,'+(o+wv)+' .45,'+(o+(rn(i+60)-.5)*.06),fill:'none',stroke:rn(i+90)>.45?(me?'#240805':'#000'):(me?'#c5654a':'#6b5a4e'),'stroke-width':.012+rn(i+120)*.02,opacity:.18+rn(i+150)*.22},gr);
+      }
+      el('circle',{r:.372,fill:'none',stroke:me?'#d98a68':'#7a6a5c','stroke-width':.016,opacity:.38},g);
+      el('circle',{r:.39,fill:'none',stroke:me?'#220806':'#000','stroke-width':.03},g);
+      [.30,.21,.1].forEach(q=>{
+        el('circle',{r:q,fill:'none',stroke:me?'#1e0705':'#000','stroke-width':.026,opacity:.55},g);
+        el('circle',{cx:.008,cy:.008,r:q,fill:'none',stroke:me?'#d98a68':'#7a6a5c','stroke-width':.01,opacity:.3},g);
+      });
     }
-    const hit=el('circle',{cx:x,cy:y,r:.34,fill:'transparent'},pc);
+    const hit=el('circle',{cx:x,cy:y,r:.46,fill:'transparent'},pc);
     hit.addEventListener('click',()=>tap(k));
   });
   $('un').disabled=!H.length||busy||over;
