@@ -435,24 +435,35 @@ window.SG_V=APP_VERSION;
 const GH_REPO='__GH_REPO__';
 applyLang();
 (function(){
-  const up=document.getElementById('up');
-  async function check(){
-    try{
-      if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))return; // শুধু APK অ্যাপে
-      if(!APP_VERSION||GH_REPO.indexOf('__')>-1)return;
+  const up=document.getElementById('up');let last=0;
+  async function latest(){
+    try{ // ১) GitHub Releases
       const r=await fetch('https://api.github.com/repos/'+GH_REPO+'/releases/latest',{cache:'no-store',headers:{Accept:'application/vnd.github+json'}});
-      if(!r.ok)return;
-      const j=await r.json();
-      const n=parseInt(String(j.tag_name||'').replace(/\D/g,''),10);
-      const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
-      if(!(n>APP_VERSION)||!a)return;
-      document.getElementById('upn').textContent=(j.body||'').trim().slice(0,140);
-      document.getElementById('upgo').onclick=()=>{window.open(a.browser_download_url,'_blank');up.classList.remove('on');};
-      document.getElementById('uplt').onclick=()=>up.classList.remove('on');
-      up.classList.add('on');
-    }catch(e){/* অফলাইনে চুপ থাকবে */}
+      if(r.ok){const j=await r.json();const n=parseInt(String(j.tag_name||'').replace(/\D/g,''),10);const a=(j.assets||[]).find(x=>/\.apk$/i.test(x.name));
+        if(n&&a)return{n,url:a.browser_download_url,note:(j.body||'')};}
+    }catch(e){}
+    try{ // ২) বিকল্প: GitHub-এর অনুরোধ-সীমা পূর্ণ হলে ট্যাগ-তালিকা থেকে
+      const r=await fetch('https://data.jsdelivr.com/v1/packages/gh/'+GH_REPO+'?t='+Date.now());
+      if(r.ok){const j=await r.json();const ns=(j.versions||[]).map(x=>parseInt(String(x.version||x).replace(/\D/g,''),10)).filter(Boolean);
+        if(ns.length){const n=Math.max(...ns);return{n,url:'https://github.com/'+GH_REPO+'/releases/download/v'+n+'/shologuti-v'+n+'.apk',note:''};}}
+    }catch(e){}
+    return null;
+  }
+  async function check(){
+    if(Date.now()-last<300000)return;
+    if(!(window.Capacitor&&window.Capacitor.isNativePlatform&&window.Capacitor.isNativePlatform()))return; // শুধু APK অ্যাপে
+    if(!APP_VERSION||GH_REPO.indexOf('__')>-1)return;
+    last=Date.now();
+    const v=await latest();
+    if(!v){last=0;return;}
+    if(v.n<=APP_VERSION)return;
+    document.getElementById('upn').textContent=v.note.trim().slice(0,140);
+    document.getElementById('upgo').onclick=()=>{window.open(v.url,'_blank');up.classList.remove('on');};
+    document.getElementById('uplt').onclick=()=>up.classList.remove('on');
+    up.classList.add('on');
   }
   setTimeout(check,2000);
+  document.addEventListener('visibilitychange',()=>{if(!document.hidden)setTimeout(check,800);});
 })();
 </script>
 </body>
