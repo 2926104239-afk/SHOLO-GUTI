@@ -52,6 +52,17 @@ h1{background:linear-gradient(#f7e3a8,#c9a45c);-webkit-background-clip:text;back
 .row{display:flex;justify-content:space-between;padding:3px 0}
 @media (prefers-reduced-motion:reduce){.mv{animation:none}.gh{display:none}}
 </style><style>
+#home{position:fixed;inset:0;z-index:4;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:10px;padding:24px 22px;padding-top:max(env(safe-area-inset-top,0px),24px);background:radial-gradient(ellipse at 50% 20%,#1f4d5c,#0b2229 60%,#06151a);overflow:auto}
+#home.off{display:none}
+#home img{border-radius:28px;box-shadow:0 10px 36px rgba(0,0,0,.6)}
+#home h1{font-size:2.5rem;margin:4px 0 0}
+#home p{margin:0 0 6px;opacity:.75}
+#home .big{width:min(86vw,320px);padding:13px;font-size:1.1rem;border-radius:14px}
+#home .pri{background:linear-gradient(#f7d26e,#d99a1f);color:#2a1a00;border-color:#ffe29a}
+#home .r2{display:flex;gap:10px;width:min(86vw,320px)}#home .r2 button{flex:1}
+#chips{display:flex;gap:8px;margin-bottom:4px}#chips button{padding:6px 14px;border-radius:20px}
+#home small{opacity:.65}
+.sel{background:var(--hi)!important;color:#12303a!important;border-color:var(--hi)!important}
 button:disabled{opacity:.4}
 #spl{position:fixed;inset:0;z-index:30;display:flex;flex-direction:column;align-items:center;justify-content:center;gap:14px;background:radial-gradient(ellipse at 50% 30%,#1f4d5c,#06151a);transition:opacity .5s}
 #spl.off{opacity:0;pointer-events:none}
@@ -69,20 +80,31 @@ button:disabled{opacity:.4}
 #upgo{background:var(--hi);color:#12303a;border-color:var(--hi)}
 </style></head>
 <body>
-<div id="spl"><b>ষোলো গুটি</b><span>⚪🔴</span></div>
+<div id="spl"><img src="icon-192.png" alt="" width="150" height="150" style="border-radius:32px;box-shadow:0 10px 40px rgba(0,0,0,.6)"><b>ষোলো গুটি</b></div>
+<div id="home">
+  <img src="icon-192.png" width="120" height="120" alt="">
+  <h1 data-i="ttl"></h1><p data-i="sub"></p>
+  <small data-i="lvl"></small>
+  <div id="chips"><button data-lv="1" data-i="e"></button><button data-lv="3" data-i="m"></button><button data-lv="5" data-i="h"></button></div>
+  <button class="big" id="hc" data-i="cont"></button>
+  <button class="big pri" id="hp" data-i="vsai"></button>
+  <button class="big" id="h2" data-i="two"></button>
+  <div class="r2"><button id="hs" data-i="stats"></button><button id="hg" data-i="set"></button></div>
+  <small id="hf"></small>
+</div>
 <header>
-  <h1>ষোলো গুটি</h1>
-  <div class="hb"><button class="ib" id="sn" aria-label="শব্দ ও কম্পন">🔊</button><button class="ib" id="st" aria-label="রেকর্ড">📊</button></div>
+  <h1 data-i="ttl"></h1>
+  <div class="hb"><button class="ib" id="hm" data-a="home">🏠</button><button class="ib" id="sn" data-a="snd">🔊</button><button class="ib" id="st" data-a="stats">📊</button></div>
   <div class="score"><span><i class="dot" style="background:var(--me)"></i><b id="cm">16</b></span><span><i class="dot" style="background:var(--ai)"></i><b id="ca">16</b></span></div>
 </header>
 <div id="msg"></div>
 <div id="wrap"><svg id="bd" viewBox="-0.8 -2.7 5.6 9.4" role="img" aria-label="ষোলো গুটির ছক"></svg></div>
 <div class="ctl">
-  <button id="nw">নতুন খেলা</button>
-  <button id="un">↩️ আনডু</button><button id="ht">💡 ইঙ্গিত</button>
-  <button id="sp" style="display:none">চাল শেষ</button>
-  <select id="md" aria-label="মোড"><option value="1" selected>কম্পিউটারের সাথে</option><option value="2">দুইজন</option></select>
-  <select id="lv" aria-label="কঠিনতা"><option value="1">সহজ</option><option value="3" selected>মাঝারি</option><option value="5">কঠিন</option></select>
+  <button id="nw" data-i="nw"></button>
+  <button id="un" data-i="un"></button><button id="ht" data-i="ht"></button>
+  <button id="sp" style="display:none" data-i="sp"></button>
+  <select hidden id="md" aria-label="মোড"><option value="1" selected>কম্পিউটারের সাথে</option><option value="2">দুইজন</option></select>
+  <select hidden id="lv" aria-label="কঠিনতা"><option value="1">সহজ</option><option value="3" selected>মাঝারি</option><option value="5">কঠিন</option></select>
 </div>
 <div id="ov"><div id="pn"></div></div>
 <script>
@@ -119,6 +141,18 @@ const $=id=>document.getElementById(id);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
+const D={bn:{ttl:"ষোলো গুটি",sub:"১৬ গুটির খেলা",cont:"⏯ চালিয়ে যান",vsai:"🤖 কম্পিউটারের সাথে",two:"👥 দুইজনে খেলুন",stats:"📊 রেকর্ড",set:"⚙️ সেটিংস",lvl:"কঠিনতা",e:"সহজ",m:"মাঝারি",h:"কঠিন",nw:"নতুন খেলা",un:"↩️ আনডু",ht:"💡 ইঙ্গিত",sp:"চাল শেষ",home:"হোম",snd:"শব্দ ও কম্পন",lang:"ভাষা",close:"বন্ধ",reset:"মুছুন",dev:"ডেভেলপার",think:"কম্পিউটার ভাবছে…",yt:"আপনার চাল",white:"সাদা",red:"লাল",turnof:"{p}-এর চাল",again:"আবার লাফ দিন",againp:"{p}: আবার লাফ দিন",same:"একই গুটি দিয়ে আবার লাফ দিন, অথবা “চাল শেষ” চাপুন",nomove:"এই গুটি নড়ানো যাবে না",wins:"🎉 {p} জিতেছেন!",lost:"আপনি হেরে গেছেন। আবার চেষ্টা করুন!",lost2:"😔 আপনি হেরে গেছেন",won:"অভিনন্দন! আপনি জিতেছেন!",streak:"টানা জয়",best:"সেরা টানা জয়",again2:"আবার খেলুন",hint:"💡 সবুজ বৃত্তে যাওয়া ভালো চাল",rec:"📊 আপনার রেকর্ড",w:"জয়",l:"হার",exit:"বের হবেন?",exn:"চলমান খেলা সেভ করা আছে।",stay:"থাকুন",leave:"বের হন",updt:"🎉 নতুন ভার্সন এসেছে",later:"পরে",updgo:"আপডেট করুন",sure:"নিশ্চিত?"},
+en:{ttl:"Sholo Guti",sub:"16 Beads Game",cont:"⏯ Continue",vsai:"🤖 Play vs Computer",two:"👥 Two Players",stats:"📊 Records",set:"⚙️ Settings",lvl:"Difficulty",e:"Easy",m:"Medium",h:"Hard",nw:"New Game",un:"↩️ Undo",ht:"💡 Hint",sp:"End Turn",home:"Home",snd:"Sound & vibration",lang:"Language",close:"Close",reset:"Reset",dev:"Developer",think:"Computer is thinking…",yt:"Your turn",white:"White",red:"Red",turnof:"{p}'s turn",again:"Jump again",againp:"{p}: jump again",same:"Jump again with the same piece, or tap “End Turn”",nomove:"This piece can't move",wins:"🎉 {p} wins!",lost:"You lost. Try again!",lost2:"😔 You lost",won:"Congratulations! You won!",streak:"Win streak",best:"Best streak",again2:"Play again",hint:"💡 The best move is the green circle",rec:"📊 Your records",w:"Wins",l:"Losses",exit:"Exit?",exn:"Your game is saved.",stay:"Stay",leave:"Exit",updt:"🎉 New version available",later:"Later",updgo:"Update",sure:"Sure?"}};
+let lang=lsGet('sg_lang')==='en'?'en':'bn';
+const t=(k,v)=>{let x=D[lang][k]||D.bn[k]||k;if(v)for(const q in v)x=x.replace('{'+q+'}',v[q]);return x;};
+const againMsg=()=>two()?t('againp',{p:nm(turn)}):t('again');
+const endMsg=()=>two()?t('wins',{p:nm(3-turn)}):t(turn==1?'lost':'won');
+function applyLang(){
+  document.documentElement.lang=lang;document.title=t('ttl');
+  document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
+  document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.a)));
+  $('hf').textContent=t('dev')+': BAKIR'+(window.SG_V?' · v'+window.SG_V:'');
+}
 let AC,mute=lsGet('sg_mute')==='1';
 function snd(t){
   if(mute)return;
@@ -138,7 +172,7 @@ function getStats(){
 }
 function saveGame(){
   if(over){lsDel('sg_save');return;}
-  lsSet('sg_save',JSON.stringify({B,turn,cont,md:$('md').value,lv:$('lv').value}));
+  lsSet('sg_save',JSON.stringify({mc,B,turn,cont,md:$('md').value,lv:$('lv').value}));
 }
 function loadGame(){
   const r=lsGet('sg_save');if(!r)return false;
@@ -147,10 +181,10 @@ function loadGame(){
     if(!d.B||Object.keys(d.B).length!=keys.length||(d.md!='1'&&d.md!='2'))return false;
     $('md').value=d.md;if(['1','3','5'].includes(d.lv))$('lv').value=d.lv;
     $('lv').style.display=two()?'none':'';
-    H=[];hnt=null;B=d.B;turn=d.turn;cont=d.cont||null;sel=cont;over=false;busy=false;last=null;anim=null;
+    H=[];hnt=null;mc=d.mc||0;B=d.B;turn=d.turn;cont=d.cont||null;sel=cont;over=false;busy=false;last=null;anim=null;
     build();draw();
-    if(!two()&&turn==2){say('কম্পিউটার ভাবছে…');busy=true;setTimeout(aiStep,550);}
-    else say(cont?(two()?nm(turn)+': আবার লাফ দিন':'আবার লাফ দিন'):turnMsg());
+    if(!two()&&turn==2){say(t('think'));busy=true;setTimeout(aiStep,550);}
+    else say(cont?againMsg():turnMsg());
     return true;
   }catch(e){return false;}
 }
@@ -165,15 +199,15 @@ function finish(){
   setTimeout(()=>{snd(win?'win':'lose');vib(win?[40,60,40,60,80]:[120]);},300);
   setTimeout(()=>showEnd(win),1000);
 }
-let B,turn,cont,sel,over,busy,anim,last,H=[],hnt=null;
+let B,turn,cont,sel,over,busy,anim,last,H=[],hnt=null,mc=0;
 const two=()=>document.getElementById('md').value=='2';
-const nm=p=>p==1?'সাদা':'লাল';
-function turnMsg(){return two()?nm(turn)+'-এর চাল':'আপনার চাল';}
+const nm=p=>t(p==1?'white':'red');
+function turnMsg(){return two()?t('turnof',{p:nm(turn)}):t('yt');}
 function init(rs){
   if(rs===true&&loadGame())return;
   document.getElementById('lv').style.display=two()?'none':'';
   B={};keys.forEach(k=>B[k]=pts[k][1]>=3?1:pts[k][1]<=1?2:0);
-  H=[];hnt=null;turn=1;cont=null;sel=null;over=false;busy=false;last=null;anim=null;
+  H=[];hnt=null;mc=0;turn=1;cont=null;sel=null;over=false;busy=false;last=null;anim=null;
   saveGame();build();draw();say(turnMsg());
 }
 function caps(b,p,from){
@@ -218,36 +252,36 @@ function aiMove(){
 function play(m){
   const p=turn,r=apply(B,p,m);
   if(two()||p==1){H.push({B:{...B},turn,cont,last});if(H.length>60)H.shift();}
-  hnt=null;
+  hnt=null;mc++;
   B=r.b;turn=r.p;cont=r.c;sel=cont;anim={f:m.f,t:m.t,o:m.o,p};last={f:m.f,t:m.t};
   snd(m.o?'cap':'mv');vib(m.o?[25,35,25]:12);draw();
   if(!moves(B,turn,cont).length){over=true;finish();
-    say(two()?'🎉 '+nm(3-turn)+' জিতেছেন!':(turn==1?'আপনি হেরে গেছেন। আবার চেষ্টা করুন!':'অভিনন্দন! আপনি জিতেছেন!'));draw();return;}
+    say(endMsg());draw();return;}
   saveGame();
-  if(two()){say(cont?nm(turn)+': আবার লাফ দিন':turnMsg());return;}
-  if(turn==1)say(cont?'আবার লাফ দিন':'আপনার চাল');
-  else{say('কম্পিউটার ভাবছে…');busy=true;setTimeout(aiStep,550);}
+  if(two()){say(cont?againMsg():turnMsg());return;}
+  if(turn==1)say(cont?t('again'):t('yt'));
+  else{say(t('think'));busy=true;setTimeout(aiStep,550);}
 }
 function stopChain(){
   if(over||busy||!cont||(!two()&&turn!=1))return;
   cont=null;sel=null;turn=3-turn;
   if(!moves(B,turn,null).length){
     over=true;finish();
-    say(two()?'🎉 '+nm(3-turn)+' জিতেছেন!':(turn==1?'আপনি হেরে গেছেন। আবার চেষ্টা করুন!':'অভিনন্দন! আপনি জিতেছেন!'));
+    say(endMsg());
     draw();return;
   }
   saveGame();draw();
   if(two()){say(turnMsg());return;}
-  say('কম্পিউটার ভাবছে…');busy=true;setTimeout(aiStep,550);
+  say(t('think'));busy=true;setTimeout(aiStep,550);
 }
 function aiStep(){busy=false;if(over)return;play(aiMove());}
 function tap(k){
   if(over||busy||(!two()&&turn!=1))return;
   const p=turn,ms=moves(B,p,cont);
-  const t=sel&&ms.find(m=>m.f==sel&&m.t==k);
-  if(t){play(t);return;}
+  const mv1=sel&&ms.find(m=>m.f==sel&&m.t==k);
+  if(mv1){play(mv1);return;}
   if(B[k]==p&&(!cont||cont==k)&&ms.some(m=>m.f==k)){sel=k;draw();}
-  else if(B[k]==p){say(cont?'একই গুটি দিয়ে আবার লাফ দিন, অথবা “চাল শেষ” চাপুন':'এই গুটি নড়ানো যাবে না');}
+  else if(B[k]==p){say(t(cont?'same':'nomove'));}
 }
 function say(t){document.getElementById('msg').textContent=t;}
 const svg=document.getElementById('bd');
@@ -305,25 +339,25 @@ sn.textContent=mute?'🔇':'🔊';
 sn.onclick=()=>{mute=!mute;lsSet('sg_mute',mute?'1':'0');sn.textContent=mute?'🔇':'🔊';snd('mv');};
 ov.onclick=e=>{if(e.target==ov)ov.classList.remove('on');};
 $('st').onclick=()=>{
-  const s=getStats(),N={1:'সহজ',3:'মাঝারি',5:'কঠিন'};
-  let h='<h2>📊 আপনার রেকর্ড</h2><table><tr><th></th><th>জয়</th><th>হার</th></tr>';
+  const s=getStats(),N={1:t('e'),3:t('m'),5:t('h')};
+  let h='<h2>'+t('rec')+'</h2><table><tr><th></th><th>'+t('w')+'</th><th>'+t('l')+'</th></tr>';
   [1,3,5].forEach(l=>{const e=s.l[l]||{w:0,l:0};h+='<tr><td>'+N[l]+'</td><td>'+e.w+'</td><td>'+e.l+'</td></tr>';});
-  h+='</table><div class="row"><span>টানা জয়</span><b>'+s.cur+'</b></div><div class="row"><span>সেরা টানা জয়</span><b>'+s.best+'</b></div><div class="ctl"><button id="rs">মুছুন</button><button id="cl">বন্ধ</button></div>';
+  h+='</table><div class="row"><span>'+t('streak')+'</span><b>'+s.cur+'</b></div><div class="row"><span>'+t('best')+'</span><b>'+s.best+'</b></div><div class="ctl"><button id="rs">'+t('reset')+'</button><button id="cl">'+t('close')+'</button></div>';
   pn.innerHTML=h;ov.classList.add('on');
   $('cl').onclick=()=>ov.classList.remove('on');
   let ask=false;
-  $('rs').onclick=function(){if(!ask){ask=true;this.textContent='নিশ্চিত?';return;}lsDel('sg_stats');ov.classList.remove('on');};
+  $('rs').onclick=function(){if(!ask){ask=true;this.textContent=t('sure');return;}lsDel('sg_stats');ov.classList.remove('on');};
 };
 $('un').onclick=()=>{
   if(busy||over||!H.length)return;
   const s=H.pop();B=s.B;turn=s.turn;cont=s.cont;sel=cont;last=s.last;hnt=null;anim=null;
-  saveGame();draw();say(cont?(two()?nm(turn)+': আবার লাফ দিন':'আবার লাফ দিন'):turnMsg());
+  saveGame();draw();say(cont?againMsg():turnMsg());
 };
 $('ht').onclick=()=>{
   if(busy||over||(!two()&&turn!=1))return;
   const p=turn,ms=moves(B,p,cont);let bm=ms[0],bv=p==2?-1e9:1e9;
   ms.forEach(m=>{const r=apply(B,p,m),v=search(r.b,r.p,r.c,2,-1e9,1e9);if(p==2?v>bv:v<bv){bv=v;bm=m;}});
-  sel=bm.f;hnt=bm.t;draw();say('💡 সবুজ বৃত্তে যাওয়া ভালো চাল');
+  sel=bm.f;hnt=bm.t;draw();say(t('hint'));
 };
 function confetti(){
   const c=['#f2b134','#ff6b4a','#f0e9d6','#5fe39b','#6ab7ff'];
@@ -332,9 +366,9 @@ function confetti(){
     document.body.appendChild(d);setTimeout(()=>d.remove(),3500);}
 }
 function showEnd(win){
-  const t=two()?'🎉 '+nm(3-turn)+' জিতেছেন!':win?'🏆 অভিনন্দন! আপনি জিতেছেন!':'😔 আপনি হেরে গেছেন';
   const s=getStats();
-  pn.innerHTML='<h2 style="text-align:center">'+t+'</h2>'+(two()?'':'<div class="row"><span>টানা জয়</span><b>'+s.cur+'</b></div><div class="row"><span>সেরা টানা জয়</span><b>'+s.best+'</b></div>')+'<div class="ctl"><button id="ag">আবার খেলুন</button><button id="cl2">বন্ধ</button></div>';
+  const h=two()?t('wins',{p:nm(3-turn)}):win?'🏆 '+t('won'):t('lost2');
+  pn.innerHTML='<h2 style="text-align:center">'+h+'</h2>'+(two()?'':'<div class="row"><span>'+t('streak')+'</span><b>'+s.cur+'</b></div><div class="row"><span>'+t('best')+'</span><b>'+s.best+'</b></div>')+'<div class="ctl"><button id="ag">'+t('again2')+'</button><button id="cl2">'+t('close')+'</button></div>';
   ov.classList.add('on');
   $('ag').onclick=()=>{ov.classList.remove('on');init();};
   $('cl2').onclick=()=>ov.classList.remove('on');
@@ -345,7 +379,8 @@ try{
   const AP=window.Capacitor&&window.Capacitor.Plugins&&window.Capacitor.Plugins.App;
   if(AP&&AP.addListener)AP.addListener('backButton',()=>{
     if(ov.classList.contains('on')){ov.classList.remove('on');return;}
-    pn.innerHTML='<h2>বের হবেন?</h2><div style="margin-bottom:10px">চলমান খেলা সেভ করা আছে।</div><div class="ctl"><button id="ex1">থাকুন</button><button id="ex2">বের হন</button></div>';
+    if(home.classList.contains('off')){showHome();return;}
+    pn.innerHTML='<h2>'+t('exit')+'</h2><div style="margin-bottom:10px">'+t('exn')+'</div><div class="ctl"><button id="ex1">'+t('stay')+'</button><button id="ex2">'+t('leave')+'</button></div>';
     ov.classList.add('on');
     $('ex1').onclick=()=>ov.classList.remove('on');
     $('ex2').onclick=()=>AP.exitApp();
@@ -353,15 +388,39 @@ try{
 }catch(e){}
 // স্প্ল্যাশ স্ক্রিন
 setTimeout(()=>{const o=$('spl');o.classList.add('off');setTimeout(()=>o.remove(),600);},1100);
-init(true);
+const home=$('home');let selLv='3';
+function chipsUi(){document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('sel',b.dataset.lv==selLv));}
+function showHome(){
+  let d=null;try{d=JSON.parse(lsGet('sg_save'))}catch(e){}
+  $('hc').style.display=(d&&d.mc>0&&!over)?'':'none';
+  chipsUi();home.classList.remove('off');
+}
+function startGame(m){$('md').value=m;if(m=='1')$('lv').value=selLv;init();home.classList.add('off');}
+document.querySelectorAll('#chips button').forEach(b=>b.onclick=()=>{selLv=b.dataset.lv;chipsUi();});
+$('hp').onclick=()=>startGame('1');
+$('h2').onclick=()=>startGame('2');
+$('hc').onclick=()=>home.classList.add('off');
+$('hm').onclick=showHome;
+$('hs').onclick=()=>$('st').onclick();
+function setLang(l){lang=l;lsSet('sg_lang',l);applyLang();$('hg').onclick();if(!over&&!busy&&home.classList.contains('off'))say(turnMsg());}
+$('hg').onclick=()=>{
+  pn.innerHTML='<h2>'+t('set')+'</h2><div class="row"><span>'+t('snd')+'</span><button id="tg">'+(mute?'🔇':'🔊')+'</button></div><div class="row" style="align-items:center"><span>'+t('lang')+'</span><span><button id="lb" class="ib'+(lang=='bn'?' sel':'')+'">বাংলা</button> <button id="le" class="ib'+(lang=='en'?' sel':'')+'">English</button></span></div><div class="ctl"><button id="cl">'+t('close')+'</button></div>';
+  ov.classList.add('on');
+  $('tg').onclick=()=>{sn.onclick();$('tg').textContent=mute?'🔇':'🔊';};
+  $('lb').onclick=()=>setLang('bn');$('le').onclick=()=>setLang('en');
+  $('cl').onclick=()=>ov.classList.remove('on');
+};
+init(true);selLv=$('lv').value;applyLang();showHome();
 if('serviceWorker' in navigator)addEventListener('load',()=>navigator.serviceWorker.register('sw.js').catch(()=>{}));
 </script>
-<div id="up" role="alert"><b>🎉 নতুন ভার্সন এসেছে</b><small id="upn"></small><div class="ctl"><button id="uplt">পরে</button><button id="upgo">আপডেট করুন</button></div></div>
+<div id="up" role="alert"><b data-i="updt"></b><small id="upn"></small><div class="ctl"><button id="uplt" data-i="later"></button><button id="upgo" data-i="updgo"></button></div></div>
 <script>
 // ===== অ্যাপ আপডেট চেক (GitHub Releases) =====
 // নিচের দুটো মান GitHub Actions বিল্ডের সময় নিজে থেকে বসে যায়, হাতে বদলাতে হবে না।
 const APP_VERSION=Number('__APP_VERSION__')||0;
+window.SG_V=APP_VERSION;
 const GH_REPO='__GH_REPO__';
+applyLang();
 (function(){
   const up=document.getElementById('up');
   async function check(){
