@@ -79,12 +79,36 @@ button:disabled{opacity:.4}
 #up .ctl{padding:0;justify-content:flex-end}
 #up button{padding:6px 14px}
 #upgo{background:var(--hi);color:#12303a;border-color:var(--hi)}
+</style><style>
+/* === প্লেয়ার বার, নামের ঘর === */
+.pd{flex:none;display:inline-block;width:22px;height:22px;border-radius:50%;box-shadow:inset 0 -3px 5px #0009,inset 0 2px 3px #fff4,0 0 0 1.5px #ffffff55}
+.pd.r{background:radial-gradient(circle at 35% 30%,#d2593b,#8a2a1a 55%,#3a120c)}
+.pd.e{background:radial-gradient(circle at 35% 30%,#6a5a4e,#2a231e 55%,#0b0907)}
+#pb{display:flex;gap:8px;padding:0 0 8px}
+.pl{flex:1;min-width:0;display:flex;align-items:center;gap:8px;padding:6px 10px;border-radius:12px;background:#ffffff0d;border:1.5px solid #ffffff1f;transition:background .2s,border-color .2s,box-shadow .2s}
+.pl.on{background:#f2b13426;border-color:var(--hi);box-shadow:0 0 14px #f2b13466}
+.pl .nm{flex:1;min-width:0;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;font-weight:600}
+.pl b{font-size:1.2rem}
+#home{justify-content:safe center}
+#home>img{width:92px;height:92px}
+#home h1{font-size:2.2rem}
+#names{display:flex;flex-direction:column;gap:8px;width:min(86vw,320px);margin:2px 0}
+#names label{display:flex;align-items:center;gap:10px}
+#names input{flex:1;min-width:0;font:inherit;font-weight:600;color:var(--tx);background:#00000045;border:1.5px solid var(--line);border-radius:10px;padding:9px 12px}
+#names input::placeholder{color:var(--tx);opacity:.45}
+#names input:focus{outline:3px solid var(--hi)}
+#nmh{text-align:center;max-width:min(86vw,320px);line-height:1.3}
 </style></head>
 <body>
 <div id="spl"><img src="icon-192.png" alt="" width="150" height="150" style="border-radius:32px;box-shadow:0 10px 40px rgba(0,0,0,.6)"><b>ষোলো গুটি</b></div>
 <div id="home">
   <img src="icon-192.png" width="120" height="120" alt="">
   <h1 data-i="ttl"></h1><p data-i="sub"></p>
+  <div id="names">
+    <label><i class="pd r"></i><input id="n1" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" data-a="n1l"></label>
+    <label><i class="pd e"></i><input id="n2" maxlength="16" autocomplete="off" autocapitalize="words" spellcheck="false" enterkeyhint="done" data-a="n2l"></label>
+  </div>
+  <small id="nmh" data-i="nmh"></small>
   <small data-i="lvl"></small>
   <div id="chips"><button data-lv="1" data-i="e"></button><button data-lv="3" data-i="m"></button><button data-lv="5" data-i="h"></button></div>
   <button class="big" id="hc" data-i="cont"></button>
@@ -96,10 +120,10 @@ button:disabled{opacity:.4}
 <header>
   <h1 data-i="ttl"></h1>
   <div class="hb"><button class="ib" id="hm" data-a="home">🏠</button><button class="ib" id="sn" data-a="snd">🔊</button><button class="ib" id="st" data-a="stats">📊</button></div>
-  <div class="score"><span><i class="dot" style="background:var(--me)"></i><b id="cm">16</b></span><span><i class="dot" style="background:var(--ai)"></i><b id="ca">16</b></span></div>
 </header>
+<div id="pb"><div class="pl" id="pl1"><i class="pd r"></i><span class="nm" id="nm1"></span><b id="cm">16</b></div><div class="pl" id="pl2"><i class="pd e"></i><span class="nm" id="nm2"></span><b id="ca">16</b></div></div>
 <div id="msg"></div>
-<div id="wrap"><svg id="bd" viewBox="-0.8 -2.7 5.6 9.4" role="img" aria-label="ষোলো গুটির ছক"></svg></div>
+<div id="wrap"><svg id="bd" viewBox="0 0 1024 1536" role="img" aria-label="ষোলো গুটির ছক"></svg></div>
 <div class="ctl">
   <button id="nw" data-i="nw"></button>
   <button id="un" data-i="un"></button><button id="ht" data-i="ht"></button>
@@ -137,22 +161,31 @@ lines.forEach(l=>{
   }
 });
 const keys=Object.keys(pts);
+// পর্দার (ছবির) মাপে প্রতিটি বিন্দুর অবস্থান: ছবি ১০২৪×১৫৩৬
+const GX=x=>140+x*186,GY=y=>100+(y+2)*164,P={},VI={};
+keys.forEach((k,i)=>{P[k]=[GX(pts[k][0]),GY(pts[k][1])];VI[k]=(i*7+3)%4;});
 
 const $=id=>document.getElementById(id);
 const lsGet=k=>{try{return localStorage.getItem(k)}catch(e){return null}};
 const lsSet=(k,v)=>{try{localStorage.setItem(k,v)}catch(e){}};
 const lsDel=k=>{try{localStorage.removeItem(k)}catch(e){}};
-const D={bn:{ttl:"ষোলো গুটি",sub:"১৬ গুটির খেলা",cont:"⏯ চালিয়ে যান",vsai:"🤖 কম্পিউটারের সাথে",two:"👥 দুইজনে খেলুন",stats:"📊 রেকর্ড",set:"⚙️ সেটিংস",lvl:"কঠিনতা",e:"সহজ",m:"মাঝারি",h:"কঠিন",nw:"নতুন খেলা",un:"↩️ আনডু",ht:"💡 ইঙ্গিত",sp:"চাল শেষ",home:"হোম",snd:"শব্দ ও কম্পন",lang:"ভাষা",close:"বন্ধ",reset:"মুছুন",dev:"ডেভেলপার",think:"কম্পিউটার ভাবছে…",yt:"আপনার চাল",white:"মেহগনি",red:"কালো",turnof:"{p} গুটির চাল",again:"আবার লাফ দিন",againp:"{p}: আবার লাফ দিন",same:"একই গুটি দিয়ে আবার লাফ দিন, অথবা “চাল শেষ” চাপুন",nomove:"এই গুটি নড়ানো যাবে না",wins:"🎉 {p} জিতেছেন!",lost:"আপনি হেরে গেছেন। আবার চেষ্টা করুন!",lost2:"😔 আপনি হেরে গেছেন",won:"অভিনন্দন! আপনি জিতেছেন!",streak:"টানা জয়",best:"সেরা টানা জয়",again2:"আবার খেলুন",hint:"💡 সবুজ বৃত্তে যাওয়া ভালো চাল",rec:"📊 আপনার রেকর্ড",w:"জয়",l:"হার",exit:"বের হবেন?",exn:"চলমান খেলা সেভ করা আছে।",stay:"থাকুন",leave:"বের হন",updt:"🎉 নতুন ভার্সন এসেছে",later:"পরে",updgo:"আপডেট করুন",sure:"নিশ্চিত?"},
-en:{ttl:"Sholo Guti",sub:"16 Beads Game",cont:"⏯ Continue",vsai:"🤖 Play vs Computer",two:"👥 Two Players",stats:"📊 Records",set:"⚙️ Settings",lvl:"Difficulty",e:"Easy",m:"Medium",h:"Hard",nw:"New Game",un:"↩️ Undo",ht:"💡 Hint",sp:"End Turn",home:"Home",snd:"Sound & vibration",lang:"Language",close:"Close",reset:"Reset",dev:"Developer",think:"Computer is thinking…",yt:"Your turn",white:"Mahogany",red:"Black",turnof:"{p}'s turn",again:"Jump again",againp:"{p}: jump again",same:"Jump again with the same piece, or tap “End Turn”",nomove:"This piece can't move",wins:"🎉 {p} wins!",lost:"You lost. Try again!",lost2:"😔 You lost",won:"Congratulations! You won!",streak:"Win streak",best:"Best streak",again2:"Play again",hint:"💡 The best move is the green circle",rec:"📊 Your records",w:"Wins",l:"Losses",exit:"Exit?",exn:"Your game is saved.",stay:"Stay",leave:"Exit",updt:"🎉 New version available",later:"Later",updgo:"Update",sure:"Sure?"}};
+const D={bn:{ttl:"ষোলো গুটি",sub:"১৬ গুটির খেলা",cont:"⏯ চালিয়ে যান",vsai:"🤖 কম্পিউটারের সাথে",two:"👥 দুইজনে খেলুন",stats:"📊 রেকর্ড",set:"⚙️ সেটিংস",lvl:"কঠিনতা",e:"সহজ",m:"মাঝারি",h:"কঠিন",nw:"নতুন খেলা",un:"↩️ আনডু",ht:"💡 ইঙ্গিত",sp:"চাল শেষ",home:"হোম",snd:"শব্দ ও কম্পন",lang:"ভাষা",close:"বন্ধ",reset:"মুছুন",dev:"ডেভেলপার",think:"কম্পিউটার ভাবছে…",yt:"আপনার চাল",white:"মেহগনি",red:"কালো",turnof:"{p}-এর চাল",again:"আবার লাফ দিন",againp:"{p}: আবার লাফ দিন",same:"একই গুটি দিয়ে আবার লাফ দিন, অথবা “চাল শেষ” চাপুন",nomove:"এই গুটি নড়ানো যাবে না",wins:"🎉 {p} জিতেছেন!",lost:"কম্পিউটার জিতেছে। আবার চেষ্টা করুন!",lost2:"😔 আপনি হেরে গেছেন",won:"অভিনন্দন {p}! আপনি জিতেছেন!",streak:"টানা জয়",best:"সেরা টানা জয়",again2:"আবার খেলুন",hint:"💡 সবুজ বৃত্তে যাওয়া ভালো চাল",rec:"📊 আপনার রেকর্ড",w:"জয়",l:"হার",exit:"বের হবেন?",exn:"চলমান খেলা সেভ করা আছে।",stay:"থাকুন",leave:"বের হন",updt:"🎉 নতুন ভার্সন এসেছে",later:"পরে",updgo:"আপডেট করুন",sure:"নিশ্চিত?",cpu:"কম্পিউটার",nmh:"ফাঁকা রাখলে ডিফল্ট নাম বসবে। কম্পিউটারের সাথে খেললে শুধু ১ম ঘরের নাম লাগে।",n1l:"প্লেয়ার ১-এর নাম",n2l:"প্লেয়ার ২-এর নাম"},
+en:{ttl:"Sholo Guti",sub:"16 Beads Game",cont:"⏯ Continue",vsai:"🤖 Play vs Computer",two:"👥 Two Players",stats:"📊 Records",set:"⚙️ Settings",lvl:"Difficulty",e:"Easy",m:"Medium",h:"Hard",nw:"New Game",un:"↩️ Undo",ht:"💡 Hint",sp:"End Turn",home:"Home",snd:"Sound & vibration",lang:"Language",close:"Close",reset:"Reset",dev:"Developer",think:"Computer is thinking…",yt:"Your turn",white:"Mahogany",red:"Black",turnof:"{p}'s turn",again:"Jump again",againp:"{p}: jump again",same:"Jump again with the same piece, or tap “End Turn”",nomove:"This piece can't move",wins:"🎉 {p} wins!",lost:"Computer wins. Try again!",lost2:"😔 You lost",won:"Congratulations {p}! You won!",streak:"Win streak",best:"Best streak",again2:"Play again",hint:"💡 The best move is the green circle",rec:"📊 Your records",w:"Wins",l:"Losses",exit:"Exit?",exn:"Your game is saved.",stay:"Stay",leave:"Exit",updt:"🎉 New version available",later:"Later",updgo:"Update",sure:"Sure?",cpu:"Computer",nmh:"Leave blank for default names. Vs computer, only the first name is used.",n1l:"Player 1 name",n2l:"Player 2 name"}};
 let lang=lsGet('sg_lang')==='en'?'en':'bn';
-const t=(k,v)=>{let x=D[lang][k]||D.bn[k]||k;if(v)for(const q in v)x=x.replace('{'+q+'}',v[q]);return x;};
-const againMsg=()=>two()?t('againp',{p:nm(turn)}):t('again');
-const endMsg=()=>two()?t('wins',{p:nm(3-turn)}):t(turn==1?'lost':'won');
+let N1=(lsGet('sg_n1')||'').slice(0,16),N2=(lsGet('sg_n2')||'').slice(0,16);
+const dn=p=>lang=='en'?'Player '+p:'প্লেয়ার '+p;
+const pname=p=>p==1?(N1.trim()||dn(1)):two()?(N2.trim()||dn(2)):t('cpu');
+const named=()=>two()||N1.trim()!=='';
+const t=(k,v)=>{let x=D[lang][k]||D.bn[k]||k;if(v)for(const q in v)x=x.replace('{'+q+'}',()=>v[q]);return x;};
+const againMsg=()=>named()?t('againp',{p:nm(turn)}):t('again');
+const endMsg=()=>two()?t('wins',{p:nm(3-turn)}):turn==1?t('lost'):t('won',{p:nm(1)});
 function applyLang(){
   document.documentElement.lang=lang;document.title=t('ttl');
   document.querySelectorAll('[data-i]').forEach(e=>e.textContent=t(e.dataset.i));
   document.querySelectorAll('[data-a]').forEach(e=>e.setAttribute('aria-label',t(e.dataset.a)));
   $('hf').textContent=t('dev')+': BAKIR'+(window.SG_V?' · v'+window.SG_V:'');
+  $('n1').placeholder=dn(1);$('n2').placeholder=dn(2);
+  try{updatePB()}catch(e){}
 }
 let AC,mute=lsGet('sg_mute')==='1';
 function snd(t){
@@ -202,8 +235,8 @@ function finish(){
 }
 let B,turn,cont,sel,over,busy,anim,last,H=[],hnt=null,mc=0;
 const two=()=>document.getElementById('md').value=='2';
-const nm=p=>t(p==1?'white':'red');
-function turnMsg(){return two()?t('turnof',{p:nm(turn)}):t('yt');}
+const nm=pname;
+function turnMsg(){return named()?t('turnof',{p:nm(turn)}):t('yt');}
 function init(rs){
   if(rs===true&&loadGame())return;
   document.getElementById('lv').style.display=two()?'none':'';
@@ -260,7 +293,7 @@ function play(m){
     say(endMsg());draw();return;}
   saveGame();
   if(two()){say(cont?againMsg():turnMsg());return;}
-  if(turn==1)say(cont?t('again'):t('yt'));
+  if(turn==1)say(cont?againMsg():turnMsg());
   else{say(t('think'));busy=true;setTimeout(aiStep,550);}
 }
 function stopChain(){
@@ -287,62 +320,126 @@ function tap(k){
 function say(t){document.getElementById('msg').textContent=t;}
 const svg=document.getElementById('bd');
 function el(n,a,p){const e=document.createElementNS(NS,n);for(const k in a)e.setAttribute(k,a[k]);(p||svg).appendChild(e);return e;}
+// ===== কাঠের টেক্সচার: কোড দিয়ে তৈরি, আলাদা ছবির ফাইল লাগে না =====
+function rng(s){return()=>{s|=0;s=s+0x6D2B79F5|0;let t=Math.imul(s^s>>>15,1|s);t=t+Math.imul(t^t>>>7,61|t)^t;return((t^t>>>14)>>>0)/4294967296;};}
+function mkNoise(seed){
+  const r=rng(seed),G=new Float32Array(65536);for(let i=0;i<65536;i++)G[i]=r();
+  return(x,y)=>{
+    const xi=Math.floor(x),yi=Math.floor(y),xf=x-xi,yf=y-yi,u=xf*xf*(3-2*xf),v=yf*yf*(3-2*yf);
+    const a=G[((yi&255)<<8)|(xi&255)],b=G[((yi&255)<<8)|((xi+1)&255)],c=G[(((yi+1)&255)<<8)|(xi&255)],d=G[(((yi+1)&255)<<8)|((xi+1)&255)];
+    return a+(b-a)*u+(c-a)*v+(a-b-c+d)*u*v;
+  };
+}
+function fbm(n,x,y,o){let s=0,a=.5,f=1,m=0;for(let i=0;i<o;i++){s+=a*n(x*f,y*f);m+=a;f*=2;a*=.5;}return s/m;}
+function wood(w,h,seed,o){
+  const c=document.createElement('canvas');c.width=w;c.height=h;
+  const g=c.getContext('2d'),im=g.createImageData(w,h),d=im.data,n=mkNoise(seed),n2=mkNoise(seed+77),n3=mkNoise(seed+191);
+  const L=o.l,M=o.m,D=o.d;let i=0;
+  for(let y=0;y<h;y++)for(let x=0;x<w;x++){
+    const wy=y+(fbm(n,x*o.wx,y*o.wy,3)-.5)*o.warp;
+    const band=fbm(n,x*o.bx,wy*o.by,4);
+    const fine=n2(x*o.fx,wy*o.fy);
+    const ln=Math.max(0,(fine-o.th)/(1-o.th));
+    const ring=.5+.5*Math.sin(wy*o.rf+fbm(n3,x*.004,y*.004,2)*o.rw);
+    const t=(band-.5)*o.bk+(ring-.5)*o.rk;
+    const k=Math.min(1,Math.abs(t)*2.2),A=t<0?D:L;
+    const sh=1-.28*ln+(n3(x*.7,y*.7)-.5)*.07;
+    d[i++]=(M[0]+(A[0]-M[0])*k)*sh;d[i++]=(M[1]+(A[1]-M[1])*k)*sh;d[i++]=(M[2]+(A[2]-M[2])*k)*sh;d[i++]=255;
+  }
+  g.putImageData(im,0,0);
+  return c.toDataURL('image/jpeg',.92);
+}
+const WB={l:[242,194,108],m:[227,165,82],d:[200,136,58],wx:.01,wy:.02,warp:5,bx:.002,by:.09,fx:.008,fy:.9,th:.5,rf:.4,rw:2,bk:.6,rk:.12};
+const WR={l:[196,78,48],m:[158,50,30],d:[110,30,18],wx:.03,wy:.04,warp:6,bx:.01,by:.12,fx:.03,fy:.9,th:.7,rf:.6,rw:3,bk:.45,rk:.2};
+const WE={l:[88,74,63],m:[54,44,37],d:[30,23,18],wx:.03,wy:.04,warp:6,bx:.01,by:.12,fx:.03,fy:.9,th:.7,rf:.6,rw:3,bk:.45,rk:.2};
+let TX=null;
+function texInit(){
+  if(TX)return TX;
+  TX={board:wood(512,768,11,WB),R:[],E:[]};
+  for(let i=0;i<4;i++){TX.R.push(wood(128,128,21+i*7,WR));TX.E.push(wood(128,128,51+i*7,WE));}
+  return TX;
+}
 function build(){
-  svg.innerHTML='<defs>'+
-  '<linearGradient id="gB" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#e6c48a"/><stop offset=".5" stop-color="#d2a566"/><stop offset="1" stop-color="#b98a4c"/></linearGradient>'+
-  '<radialGradient id="gW" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#8f3526"/><stop offset=".6" stop-color="#6b2318"/><stop offset="1" stop-color="#3a120c"/></radialGradient>'+
-  '<radialGradient id="gR" cx=".35" cy=".3" r=".8"><stop offset="0" stop-color="#3b332e"/><stop offset=".6" stop-color="#221c18"/><stop offset="1" stop-color="#0b0907"/></radialGradient>'+
-  '<radialGradient id="gH" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#050303"/><stop offset=".7" stop-color="#14100e"/><stop offset="1" stop-color="#6b5530"/></radialGradient>'+
-  '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation=".06"/></filter><clipPath id="cp"><circle r=".39"/></clipPath></defs>';
-  el('rect',{x:-.6,y:-2.36,width:5.2,height:9,rx:.3,fill:'#080605'});
-  el('rect',{x:-.6,y:-2.5,width:5.2,height:9,rx:.3,fill:'url(#gB)'});
-  el('rect',{x:-.5,y:-2.4,width:5,height:8.8,rx:.22,fill:'none',stroke:'#6b4420','stroke-width':.03,opacity:.7});
-  lines.forEach(l=>{const pts=l.map(p=>p.join(',')).join(' ');
-    el('polyline',{points:pts,fill:'none',stroke:'#000','stroke-width':.07,'stroke-linejoin':'round',opacity:.18,transform:'translate(0,.02)'});
-    el('polyline',{points:pts,fill:'none',stroke:'#5a3a1a','stroke-width':.035,'stroke-linejoin':'round'});});
-  keys.forEach(k=>el('circle',{cx:pts[k][0],cy:pts[k][1],r:.085,fill:'url(#gH)'}));
+  const T=texInit();
+  let s='<defs>'+
+  '<clipPath id="bc"><rect x="18" y="10" width="990" height="1505" rx="42"/></clipPath>'+
+  '<linearGradient id="bev" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#ffe3ac"/><stop offset=".5" stop-color="#c98a3c"/><stop offset="1" stop-color="#6a3f14"/></linearGradient>'+
+  '<radialGradient id="vg" cx=".5" cy=".5" r=".75"><stop offset=".55" stop-color="#3a1c00" stop-opacity="0"/><stop offset="1" stop-color="#3a1c00" stop-opacity=".38"/></radialGradient>'+
+  '<radialGradient id="gH" cx=".5" cy=".45" r=".55"><stop offset="0" stop-color="#120a05"/><stop offset=".75" stop-color="#2c1a0c"/><stop offset="1" stop-color="#8a6234"/></radialGradient>'+
+  '<filter id="glow" x="-50%" y="-50%" width="200%" height="200%"><feGaussianBlur stdDeviation="5"/></filter>'+
+  '<radialGradient id="shR" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#ffb694" stop-opacity=".32"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#1a0402" stop-opacity=".62"/></radialGradient>'+
+  '<radialGradient id="shE" cx=".36" cy=".3" r=".8"><stop offset="0" stop-color="#fff0dc" stop-opacity=".26"/><stop offset=".5" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".7"/></radialGradient>'+
+  '<linearGradient id="rim" x1="0" y1="0" x2="1" y2="1"><stop offset="0" stop-color="#fff" stop-opacity=".55"/><stop offset=".5" stop-color="#fff" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></linearGradient>'+
+  '<radialGradient id="gl" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#fff" stop-opacity=".5"/><stop offset="1" stop-color="#fff" stop-opacity="0"/></radialGradient>'+
+  '<radialGradient id="dh" cx=".6" cy=".65" r=".7"><stop offset="0" stop-color="#fff" stop-opacity=".12"/><stop offset=".7" stop-color="#000" stop-opacity="0"/><stop offset="1" stop-color="#000" stop-opacity=".35"/></radialGradient>';
+  const rot=[-20,70,160,250];
+  ['R','E'].forEach(c=>T[c].forEach((u,i)=>{
+    s+='<pattern id="t'+c+i+'" patternUnits="userSpaceOnUse" x="-64" y="-64" width="128" height="128" patternTransform="rotate('+rot[i]+')"><image href="'+u+'" width="128" height="128"/></pattern>';
+  }));
+  s+='</defs>'+
+  '<g clip-path="url(#bc)"><image href="'+T.board+'" x="0" y="0" width="1024" height="1536" preserveAspectRatio="none"/></g>'+
+  '<rect x="18" y="10" width="990" height="1505" rx="42" fill="url(#vg)"/>'+
+  '<rect x="21.5" y="13.5" width="983" height="1498" rx="39" fill="none" stroke="url(#bev)" stroke-width="7"/>'+
+  '<rect x="44" y="35.5" width="941" height="1454" rx="48" fill="none" stroke="#ffe2b0" stroke-opacity=".55" stroke-width="3"/>'+
+  '<rect x="42" y="33" width="941" height="1454" rx="48" fill="none" stroke="#6a3c14" stroke-opacity=".9" stroke-width="4"/>';
+  let dp='';
+  lines.forEach(l=>{dp+='M'+l.map(([x,y])=>GX(x)+' '+GY(y)).join('L');});
+  const lp=' fill="none" stroke-linecap="round" stroke-linejoin="round"';
+  s+='<path d="'+dp+'"'+lp+' stroke="#ffe7bb" stroke-opacity=".42" stroke-width="7" transform="translate(1.5,3)"/>'+
+     '<path d="'+dp+'"'+lp+' stroke="#4b2a10" stroke-width="7.5"/>'+
+     '<path d="'+dp+'"'+lp+' stroke="#25130a" stroke-opacity=".55" stroke-width="3"/>';
+  keys.forEach(k=>{s+='<circle cx="'+P[k][0]+'" cy="'+P[k][1]+'" r="16" fill="url(#gH)"/>';});
+  svg.innerHTML=s;
   el('g',{id:'hl'});el('g',{id:'pc'});
+}
+function updatePB(){
+  $('nm1').textContent=pname(1);$('nm2').textContent=(two()?'':'🤖 ')+pname(2);
+  const act=over?3-turn:turn;
+  $('pl1').classList.toggle('on',act==1);$('pl2').classList.toggle('on',act==2);
 }
 function draw(){
   const hl=document.getElementById('hl'),pc=document.getElementById('pc');
   hl.innerHTML='';pc.innerHTML='';
   const A=anim;anim=null;
-  if(last){el('circle',{cx:pts[last.f][0],cy:pts[last.f][1],r:.1,fill:'#1d7fe0',opacity:.5},hl);el('circle',{cx:pts[last.t][0],cy:pts[last.t][1],r:.46,fill:'none',stroke:'#1d7fe0','stroke-width':.03,opacity:.55},hl);}
-  if(A&&A.o)el('circle',{cx:pts[A.o][0],cy:pts[A.o][1],r:.38,fill:A.p==1?'url(#gR)':'url(#gW)','class':'gh'},pc);
+  if(last){
+    el('circle',{cx:P[last.f][0],cy:P[last.f][1],r:12,fill:'#1d7fe0',opacity:.6},hl);
+    el('circle',{cx:P[last.t][0],cy:P[last.t][1],r:68,fill:'none',stroke:'#1d7fe0','stroke-width':5,opacity:.6},hl);
+  }
+  if(A&&A.o)el('circle',{cx:P[A.o][0],cy:P[A.o][1],r:55,fill:'url(#t'+(A.p==1?'E':'R')+'0)','class':'gh'},pc);
   const ms=((turn==1||two())&&!over)?moves(B,turn,cont):[];
-  if(sel)ms.filter(m=>m.f==sel).forEach(m=>{el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.2,fill:'#1d7fe0',opacity:.55,filter:'url(#glow)'},hl);el('circle',{cx:pts[m.t][0],cy:pts[m.t][1],r:.13,fill:'#5aaeff','class':'pulse'},hl);});
-  if(hnt&&!over)el('circle',{cx:pts[hnt][0],cy:pts[hnt][1],r:.44,fill:'none',stroke:'#16a34a','stroke-width':.05,'class':'pulse'},hl);
+  if(sel)ms.filter(m=>m.f==sel).forEach(m=>{
+    const x=P[m.t][0],y=P[m.t][1];
+    el('circle',{cx:x,cy:y,r:32,fill:'#1d7fe0',opacity:.5,filter:'url(#glow)'},hl);
+    el('circle',{cx:x,cy:y,r:19,fill:'#5aaeff','class':'pulse'},hl);
+  });
+  if(hnt&&!over)el('circle',{cx:P[hnt][0],cy:P[hnt][1],r:68,fill:'none',stroke:'#16a34a','stroke-width':7,'class':'pulse'},hl);
   keys.forEach(k=>{
-    const x=pts[k][0],y=pts[k][1];
+    const x=P[k][0],y=P[k][1];
     if(B[k]){
-      const me=B[k]==1,on=k==sel;
-      const w=el('g',A&&A.t==k?{'class':'mv',style:'--dx:'+(pts[A.f][0]-x)+'px;--dy:'+(pts[A.f][1]-y)+'px'}:{},pc);
-      el('ellipse',{cx:x+.05,cy:y+(on?.4:.28),rx:.37,ry:.13,fill:'#000',opacity:on?.28:.42,filter:'url(#glow)'},w);
-      const g=el('g',{transform:'translate('+x+','+(y-(on?.1:0))+')'},w);
-      if(on)el('circle',{r:.5,fill:'none',stroke:'#1d7fe0','stroke-width':.06,opacity:.85,filter:'url(#glow)'},g);
-      el('circle',{r:.39,fill:me?'url(#gW)':'url(#gR)'},g);
-      // কাঠের দানা: প্রতিটি গুটির নিজস্ব স্থায়ী নকশা
-      const sd=x*7.3+y*13.1,rn=n=>{const v=Math.sin(n*127.1+sd*311.7)*43758.5453;return v-Math.floor(v);};
-      const gr=el('g',{transform:'rotate('+Math.floor(rn(1)*180)+')'},el('g',{'clip-path':'url(#cp)'},g));
-      for(let i=-5;i<=5;i++){
-        const o=i*.085+(rn(i+9)-.5)*.05,wv=(rn(i+30)-.5)*.14;
-        el('path',{d:'M-.45,'+o+' Q0,'+(o+wv)+' .45,'+(o+(rn(i+60)-.5)*.06),fill:'none',stroke:rn(i+90)>.45?(me?'#240805':'#000'):(me?'#c5654a':'#6b5a4e'),'stroke-width':.012+rn(i+120)*.02,opacity:.18+rn(i+150)*.22},gr);
-      }
-      el('circle',{r:.372,fill:'none',stroke:me?'#d98a68':'#7a6a5c','stroke-width':.016,opacity:.38},g);
-      el('circle',{r:.39,fill:'none',stroke:me?'#220806':'#000','stroke-width':.03},g);
-      [.30,.21,.1].forEach(q=>{
-        el('circle',{r:q,fill:'none',stroke:me?'#1e0705':'#000','stroke-width':.026,opacity:.55},g);
-        el('circle',{cx:.008,cy:.008,r:q,fill:'none',stroke:me?'#d98a68':'#7a6a5c','stroke-width':.01,opacity:.3},g);
+      const me=B[k]==1,on=k==sel,c=me?'R':'E';
+      const w=el('g',A&&A.t==k?{'class':'mv',style:'--dx:'+(P[A.f][0]-x)+'px;--dy:'+(P[A.f][1]-y)+'px'}:{},pc);
+      el('ellipse',{cx:x+5,cy:y+(on?46:30),rx:on?54:56,ry:on?22:20,fill:'#000',opacity:on?.3:.5,filter:'url(#glow)'},w);
+      const g=el('g',{transform:'translate('+x+','+(y-(on?12:0))+')'},w);
+      if(on)el('circle',{r:69,fill:'none',stroke:'#1d7fe0','stroke-width':8,opacity:.9},g);
+      el('circle',{r:57,fill:'url(#t'+c+VI[k]+')'},g);
+      el('circle',{r:57,fill:'url(#sh'+c+')'},g);
+      el('circle',{r:37,fill:'url(#dh)'},g);
+      [37,19].forEach(q=>{
+        el('circle',{r:q,fill:'none',stroke:me?'#2a0905':'#000','stroke-width':3.2,opacity:.65},g);
+        el('circle',{cx:1.6,cy:1.8,r:q,fill:'none',stroke:me?'#ff9c78':'#a08c7c','stroke-width':1.5,opacity:.38},g);
       });
+      el('circle',{r:55,fill:'none',stroke:'url(#rim)','stroke-width':4},g);
+      el('circle',{r:57,fill:'none',stroke:me?'#1c0604':'#000','stroke-width':2.5,opacity:.9},g);
+      el('ellipse',{cx:-16,cy:-26,rx:27,ry:12,fill:'url(#gl)',transform:'rotate(-32 -16 -26)'},g);
     }
-    const hit=el('circle',{cx:x,cy:y,r:.46,fill:'transparent'},pc);
-    hit.addEventListener('click',()=>tap(k));
+    el('circle',{cx:x,cy:y,r:78,fill:'transparent'},pc).addEventListener('click',()=>tap(k));
   });
   $('un').disabled=!H.length||busy||over;
   $('ht').disabled=busy||over||(!two()&&turn!=1);
   $('sp').style.display=(cont&&!over&&!busy&&(two()||turn==1))?'':'none';
   document.getElementById('cm').textContent=cnt(B,1);
   document.getElementById('ca').textContent=cnt(B,2);
+  updatePB();
 }
 $('nw').onclick=()=>init();
 $('sp').onclick=stopChain;
@@ -380,9 +477,10 @@ function confetti(){
 }
 function showEnd(win){
   const s=getStats();
-  const h=two()?t('wins',{p:nm(3-turn)}):win?'🏆 '+t('won'):t('lost2');
-  pn.innerHTML='<h2 style="text-align:center">'+h+'</h2>'+(two()?'':'<div class="row"><span>'+t('streak')+'</span><b>'+s.cur+'</b></div><div class="row"><span>'+t('best')+'</span><b>'+s.best+'</b></div>')+'<div class="ctl"><button id="ag">'+t('again2')+'</button><button id="cl2">'+t('close')+'</button></div>';
+  const h=two()?t('wins',{p:nm(3-turn)}):win?'🏆 '+t('won',{p:nm(1)}):t('lost2');
+  pn.innerHTML='<h2 id="eh" style="text-align:center"></h2>'+(two()?'':'<div class="row"><span>'+t('streak')+'</span><b>'+s.cur+'</b></div><div class="row"><span>'+t('best')+'</span><b>'+s.best+'</b></div>')+'<div class="ctl"><button id="ag">'+t('again2')+'</button><button id="cl2">'+t('close')+'</button></div>';
   ov.classList.add('on');
+  $('eh').textContent=h;
   $('ag').onclick=()=>{ov.classList.remove('on');init();};
   $('cl2').onclick=()=>ov.classList.remove('on');
   if(win)confetti();
@@ -402,6 +500,13 @@ try{
 // স্প্ল্যাশ স্ক্রিন
 setTimeout(()=>{const o=$('spl');o.classList.add('off');setTimeout(()=>o.remove(),600);},1100);
 const home=$('home');let selLv='3';
+$('n1').value=N1;$('n2').value=N2;
+function setNames(){
+  N1=$('n1').value.slice(0,16);N2=$('n2').value.slice(0,16);
+  lsSet('sg_n1',N1);lsSet('sg_n2',N2);updatePB();
+  if(!over&&!busy&&home.classList.contains('off'))say(cont?againMsg():turnMsg());
+}
+['n1','n2'].forEach(i=>{const e=$(i);e.oninput=setNames;e.onkeydown=ev=>{if(ev.key=='Enter')e.blur();};});
 function chipsUi(){document.querySelectorAll('#chips button').forEach(b=>b.classList.toggle('sel',b.dataset.lv==selLv));}
 function showHome(){
   let d=null;try{d=JSON.parse(lsGet('sg_save'))}catch(e){}
