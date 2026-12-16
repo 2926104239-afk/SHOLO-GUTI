@@ -34,6 +34,9 @@ jobs:
           sed -i "s/__APP_VERSION__/${{ github.run_number }}/; s#__GH_REPO__#${{ github.repository }}#" www/index.html
           npx cap init "ষোলো গুটি" com.bakir.shologuti --web-dir www
           npx cap add android
+          # অ্যাডাপ্টিভ আইকন তৈরি (assets/ ফোল্ডার থেকে)
+          npm i -D @capacitor/assets
+          npx capacitor-assets generate --android
           npx cap sync android
 
       - name: Set version (increases every run)
